@@ -32,3 +32,21 @@ export async function bookmarkCourse(
     update: {},
   });
 }
+
+export interface UnbookmarkCourseRepository {
+  deleteBookmark: (args: {
+    where: { userId: string; courseId: string };
+  }) => Promise<{ count: number }>;
+}
+
+export async function unbookmarkCourse(
+  userId: string,
+  courseId: string,
+  repository: UnbookmarkCourseRepository = {
+    deleteBookmark: (args) => prisma.userCourseBookmark.deleteMany(args),
+  },
+): Promise<void> {
+  await repository.deleteBookmark({
+    where: { userId, courseId },
+  });
+}
