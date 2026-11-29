@@ -116,6 +116,18 @@ export function TrailPhaseResultPage() {
           </View>
         ) : null}
 
+        {(result.shieldsAwarded ?? 0) > 0 ? (
+          <View style={styles.shieldReward}>
+            <Feather name="shield" size={16} color={colors.secondary} />
+            <Text style={styles.shieldRewardText}>
+              +{result.shieldsAwarded}{' '}
+              {result.shieldsAwarded === 1
+                ? 'Escudo de ofensiva ganho por subir de nível!'
+                : 'Escudos de ofensiva ganhos por subir de nível!'}
+            </Text>
+          </View>
+        ) : null}
+
         <Text style={styles.message}>
           {isBonus
             ? result.passed
@@ -232,6 +244,24 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   levelUpText: { fontFamily: fonts.sans.semiBold, fontSize: 13, color: colors.primary },
+  shieldReward: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#E5F2F6',
+    borderWidth: 1,
+    borderColor: '#C5E1EA',
+    borderRadius: radius.md,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    marginTop: 10,
+  },
+  shieldRewardText: {
+    flexShrink: 1,
+    fontFamily: fonts.sans.bold,
+    fontSize: 13,
+    color: colors.secondary,
+  },
   message: {
     fontFamily: fonts.sans.regular,
     fontSize: 13,

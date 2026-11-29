@@ -12,6 +12,7 @@
     "db:push": "prisma db push",
     "migrate": "prisma db push",
     "db:seed": "prisma db seed",
+    "db:seed:forum": "tsx prisma/seedForum.ts",
     "trails:exams": "tsx scripts/generatePhaseExams.ts"
   },
   "keywords": [],

@@ -72,6 +72,8 @@ export interface DailyPracticeResult {
   leveledUp: boolean;
   currentStreak: number;
   longestStreak: number;
+  streakShields: number;
+  shieldsAwarded: number;
   streakIncremented: boolean;
   streakStatus: StreakStatus;
   /** Marco da ofensiva batido hoje com esta prática — a tela comemora. */
@@ -332,6 +334,8 @@ export async function completeDailyPractice(
         leveledUp: activity.currentLevel > activity.previousLevel,
         currentStreak: activity.currentStreak,
         longestStreak: activity.longestStreak,
+        streakShields: activity.streakShields,
+        shieldsAwarded: activity.shieldsAwarded,
         streakIncremented: activity.streakIncremented,
         streakStatus: activity.streakStatus,
         streakMilestone: activity.milestone,

@@ -57,6 +57,8 @@ export interface ScoreLessonResult {
   alreadyRewarded: boolean;
   currentStreak: number;
   longestStreak: number;
+  streakShields: number;
+  shieldsAwarded: number;
   streakStatus: StreakStatus;
   /** Marco da ofensiva batido hoje com esta tentativa — a tela comemora. */
   streakMilestone: StreakMilestoneReward | null;
@@ -226,6 +228,8 @@ export async function scoreLesson(
       alreadyRewarded: earnedXp === 0 && progress.passed,
       currentStreak: activity.currentStreak,
       longestStreak: activity.longestStreak,
+      streakShields: activity.streakShields,
+      shieldsAwarded: activity.shieldsAwarded,
       streakStatus: activity.streakStatus,
       streakMilestone: activity.milestone,
       review,

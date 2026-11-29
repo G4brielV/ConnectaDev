@@ -51,8 +51,12 @@ export interface ReviewSubmitResponse {
   /** False when the topic had already been completed by this user (training mode, 0 XP). */
   isFirstCompletion: boolean;
   totalXp: number;
+  currentLevel?: number;
+  leveledUp?: boolean;
   currentStreak: number;
   longestStreak: number;
+  streakShields?: number;
+  shieldsAwarded?: number;
   streakIncremented: boolean;
   streakStatus: StreakStatus;
   streakMilestone: StreakMilestoneReward | null;

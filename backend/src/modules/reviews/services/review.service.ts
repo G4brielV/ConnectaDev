@@ -56,8 +56,12 @@ export interface SubmitReviewResponse {
   /** False when the topic had already been completed by this user (training mode, 0 XP). */
   isFirstCompletion: boolean;
   totalXp: number;
+  currentLevel: number;
+  leveledUp: boolean;
   currentStreak: number;
   longestStreak: number;
+  streakShields: number;
+  shieldsAwarded: number;
   streakIncremented: boolean;
   streakStatus: StreakStatus;
   /** Streak milestone reached today with this review — the screen celebrates it. */
@@ -452,8 +456,12 @@ export async function submitReviewService(
     xpBreakdown: breakdown,
     isFirstCompletion,
     totalXp: gamificationResult.totalXp,
+    currentLevel: gamificationResult.currentLevel,
+    leveledUp: gamificationResult.leveledUp,
     currentStreak: gamificationResult.currentStreak,
     longestStreak: gamificationResult.longestStreak,
+    streakShields: gamificationResult.streakShields,
+    shieldsAwarded: gamificationResult.shieldsAwarded,
     streakIncremented: gamificationResult.streakIncremented,
     streakStatus: gamificationResult.streakStatus,
     streakMilestone: gamificationResult.milestone,

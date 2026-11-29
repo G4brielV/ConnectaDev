@@ -150,6 +150,21 @@ export function ReviewResultScreen() {
             currentStreak={result.currentStreak}
             items={result.xpBreakdown}
           />
+          {result.leveledUp && result.currentLevel ? (
+            <View style={styles.levelUpCard}>
+              <Text style={styles.levelUpTitle}>
+                Você chegou ao nível {result.currentLevel}!
+              </Text>
+              {(result.shieldsAwarded ?? 0) > 0 ? (
+                <Text style={styles.shieldRewardText}>
+                  +{result.shieldsAwarded}{" "}
+                  {result.shieldsAwarded === 1
+                    ? "Escudo de ofensiva ganho por subir de nível!"
+                    : "Escudos de ofensiva ganhos por subir de nível!"}
+                </Text>
+              ) : null}
+            </View>
+          ) : null}
         </View>
 
         {/* Error Review Collapsible Section (Cenário 6) */}
@@ -523,5 +538,27 @@ const styles = StyleSheet.create({
     color: "#033649",
     fontSize: 15,
     fontWeight: "700",
+  },
+  levelUpCard: {
+    backgroundColor: "#E5F2F6",
+    borderColor: "#C5E1EA",
+    borderRadius: 12,
+    borderWidth: 1,
+    gap: 4,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    alignItems: "center",
+  },
+  levelUpTitle: {
+    color: "#036564",
+    fontSize: 14,
+    fontWeight: "700",
+    textAlign: "center",
+  },
+  shieldRewardText: {
+    color: "#033649",
+    fontSize: 13,
+    fontWeight: "700",
+    textAlign: "center",
   },
 });

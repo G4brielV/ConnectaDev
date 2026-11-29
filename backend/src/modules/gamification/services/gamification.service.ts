@@ -1,7 +1,7 @@
 import { Prisma, PrismaClient } from "@prisma/client";
 import { calculateLevel } from "../constants/xpLevel";
 import { StreakMilestoneReward, StreakStatus, streakReward, sumXp, XpBreakdownItem } from "./bonusRules";
-import { resolveShieldGap } from "./streakRules";
+import { MAX_STREAK_SHIELDS, resolveShieldGap } from "./streakRules";
 import { studyDayDiff, studyDayToDate, toStudyDay } from "./studyDay";
 
 export interface UpdateGamificationParams {
@@ -13,9 +13,12 @@ export interface UpdateGamificationParams {
 export interface GamificationResult {
   totalXp: number;
   currentLevel: number;
+  leveledUp: boolean;
   xpEarned: number;
   currentStreak: number;
   longestStreak: number;
+  streakShields: number;
+  shieldsAwarded: number;
   streakIncremented: boolean;
   streakStatus: StreakStatus;
   /** Bônus da ofensiva pagos nesta atividade (diário e marco). */
@@ -111,6 +114,9 @@ export interface StudyActivityResult {
   previousLevel: number;
   currentStreak: number;
   longestStreak: number;
+  streakShields: number;
+  /** Escudos concedidos automaticamente por subida de nível nesta atividade. */
+  shieldsAwarded: number;
   streakIncremented: boolean;
   streakStatus: StreakStatus;
   /** Bônus da ofensiva pagos nesta atividade (diário e marco), já somados ao totalXp. */
@@ -191,12 +197,16 @@ export async function applyStudyActivity(
 
   const totalXp = (previous?.totalXp ?? 0) + earnedXp + sumXp(bonuses);
   const currentLevel = calculateLevel(totalXp);
+  const levelsGained = Math.max(0, currentLevel - previousLevel);
+  const shieldsAfterGap = shieldResolution.remainingShields;
+  const nextShields = Math.min(MAX_STREAK_SHIELDS, shieldsAfterGap + levelsGained);
+  const shieldsAwarded = Math.max(0, nextShields - shieldsAfterGap);
   const data = {
     totalXp,
     currentLevel,
     currentStreak: streak.newCurrentStreak,
     longestStreak: streak.newLongestStreak,
-    streakShields: shieldResolution.remainingShields,
+    streakShields: nextShields,
     lastActivityDate: now,
   };
   await transaction.userGamification.upsert({
@@ -211,6 +221,8 @@ export async function applyStudyActivity(
     previousLevel,
     currentStreak: streak.newCurrentStreak,
     longestStreak: streak.newLongestStreak,
+    streakShields: nextShields,
+    shieldsAwarded,
     streakIncremented: streak.streakIncremented,
     streakStatus: streak.status,
     bonuses,
@@ -235,9 +247,12 @@ export async function awardGamificationPoints(
   return {
     totalXp: activity.totalXp,
     currentLevel: activity.currentLevel,
+    leveledUp: activity.currentLevel > activity.previousLevel,
     xpEarned,
     currentStreak: activity.currentStreak,
     longestStreak: activity.longestStreak,
+    streakShields: activity.streakShields,
+    shieldsAwarded: activity.shieldsAwarded,
     streakIncremented: activity.streakIncremented,
     streakStatus: activity.streakStatus,
     bonuses: activity.bonuses,
