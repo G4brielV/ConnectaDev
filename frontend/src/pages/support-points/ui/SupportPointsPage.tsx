@@ -19,7 +19,6 @@ import {
 } from '@/shared/api/infrastructureApi';
 import { supportPointsStorage } from '@/shared/lib/storage/supportPointsStorage';
 import { SupportPointCard } from '@/features/infrastructure/ui/SupportPointCard';
-import { AppTopBar } from '@/shared/ui/AppTopBar';
 
 type FilterType = 'ALL' | 'COMPUTERS' | 'COMPAZ' | 'LIBRARY';
 
@@ -132,15 +131,27 @@ export function SupportPointsPage({ onBack }: SupportPointsPageProps) {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
-      <AppTopBar
-        title="Pontos de Apoio"
-        showBack
-        onBack={onBack ?? (() => navigation.goBack())}
-      />
-      <View style={styles.headerSubtitleContainer}>
-        <Text style={styles.headerSubtitle}>
-          Wi-Fi gratuito e locais de estudo na RMR
-        </Text>
+      <View style={styles.header}>
+        <Pressable
+          style={styles.backButton}
+          onPress={() => {
+            if (onBack) {
+              onBack();
+            } else {
+              navigation.goBack();
+            }
+          }}
+          accessibilityRole="button"
+          accessibilityLabel="Voltar"
+        >
+          <Feather name="arrow-left" size={20} color={colors.textPrimary} />
+        </Pressable>
+        <View style={styles.headerTextContainer}>
+          <Text style={styles.headerTitle}>Pontos de Apoio</Text>
+          <Text style={styles.headerSubtitle}>
+            Wi-Fi gratuito e locais de estudo na RMR
+          </Text>
+        </View>
       </View>
 
       {/* Banner de Modo Offline */}
@@ -244,11 +255,26 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.canvas,
   },
-  headerSubtitleContainer: {
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: 16,
-    paddingTop: 4,
-    paddingBottom: 10,
-    backgroundColor: colors.canvas,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.light,
+    backgroundColor: colors.surface,
+  },
+  backButton: {
+    padding: 8,
+    marginRight: 8,
+  },
+  headerTextContainer: {
+    flex: 1,
+  },
+  headerTitle: {
+    fontFamily: fonts.sans.bold,
+    fontSize: 18,
+    color: colors.textPrimary,
   },
   headerSubtitle: {
     fontFamily: fonts.sans.regular,
