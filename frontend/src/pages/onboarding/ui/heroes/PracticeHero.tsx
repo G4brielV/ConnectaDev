@@ -32,11 +32,11 @@ export function PracticeHero() {
     <View style={styles.card}>
       <View style={styles.stage}>
         <FloatingBadge
-          icon="book-open"
+          icon="map"
           iconColor={colors.secondary}
-          title="UFPE / UPE"
+          title="Sua Trilha"
           titleColor={colors.secondary}
-          subtitle="Simulados"
+          subtitle="Fases & Provas"
           style={styles.badgeTopLeft}
         />
         <FloatingBadge
@@ -61,7 +61,7 @@ export function PracticeHero() {
             </View>
             <Text style={styles.code}>
               <Text style={styles.codeKeyword}>def </Text>
-              <Text style={styles.codeFn}>aprova_dev</Text>():{'\n'}
+              <Text style={styles.codeFn}>jornada_dev</Text>():{'\n'}
               {'  '}skills = [<Text style={styles.codeString}>"lógica"</Text>]{'\n'}
               {'  '}<Text style={styles.codeKeyword}>return</Text> vaga.start()
             </Text>
@@ -74,7 +74,7 @@ export function PracticeHero() {
 
         <View style={styles.practiceTag}>
           <Feather name="code" size={14} color={colors.textOnPrimary} />
-          <Text style={styles.practiceTagText}>{'</> Prática'}</Text>
+          <Text style={styles.practiceTagText}>Prática</Text>
         </View>
 
         <View style={styles.evolutionCard}>
