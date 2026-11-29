@@ -175,6 +175,27 @@ export function MainTabNavigator() {
                 accessibilityRole="button"
                 onPress={() => {
                   setIsQuickActionsVisible(false);
+                  setActiveTab('profile');
+                }}
+              >
+                <View style={styles.quickActionIcon}>
+                  <Feather name="user" size={22} color={colors.primary} />
+                </View>
+                <View style={styles.quickActionTexts}>
+                  <Text style={[styles.quickActionTitle, styles.quickActionProfileTitle]}>
+                    Perfil
+                  </Text>
+                  <Text style={styles.quickActionSubtitle}>
+                    Consulte seu progresso e configurações da conta.
+                  </Text>
+                </View>
+                <Feather name="chevron-right" size={20} color={colors.textMuted} />
+              </Pressable>
+              <Pressable
+                style={[styles.quickAction, styles.quickActionSpaced]}
+                accessibilityRole="button"
+                onPress={() => {
+                  setIsQuickActionsVisible(false);
                   if (activeTab !== 'supportPoints') {
                     setTabBeforeSupportPoints(activeTab);
                   }
@@ -197,25 +218,6 @@ export function MainTabNavigator() {
                 accessibilityRole="button"
                 onPress={() => {
                   setIsQuickActionsVisible(false);
-                  setActiveTab('courses');
-                }}
-              >
-                <View style={styles.quickActionIcon}>
-                  <Feather name="book-open" size={22} color={colors.primary} />
-                </View>
-                <View style={styles.quickActionTexts}>
-                  <Text style={styles.quickActionTitle}>Meus cursos</Text>
-                  <Text style={styles.quickActionSubtitle}>
-                    Veja seus cursos, favoritos e avaliações.
-                  </Text>
-                </View>
-                <Feather name="chevron-right" size={20} color={colors.textMuted} />
-              </Pressable>
-              <Pressable
-                style={[styles.quickAction, styles.quickActionSpaced]}
-                accessibilityRole="button"
-                onPress={() => {
-                  setIsQuickActionsVisible(false);
                   setActiveTab('forum');
                 }}
               >
@@ -226,25 +228,6 @@ export function MainTabNavigator() {
                   <Text style={styles.quickActionTitle}>Fórum</Text>
                   <Text style={styles.quickActionSubtitle}>
                     Participe de conversas sobre tecnologia e carreira.
-                  </Text>
-                </View>
-                <Feather name="chevron-right" size={20} color={colors.textMuted} />
-              </Pressable>
-              <Pressable
-                style={[styles.quickAction, styles.quickActionSpaced]}
-                accessibilityRole="button"
-                onPress={() => {
-                  setIsQuickActionsVisible(false);
-                  setActiveTab('profile');
-                }}
-              >
-                <View style={styles.quickActionIcon}>
-                  <Feather name="user" size={22} color={colors.primary} />
-                </View>
-                <View style={styles.quickActionTexts}>
-                  <Text style={styles.quickActionTitle}>Perfil</Text>
-                  <Text style={styles.quickActionSubtitle}>
-                    Consulte seu progresso e configurações da conta.
                   </Text>
                 </View>
                 <Feather name="chevron-right" size={20} color={colors.textMuted} />
@@ -375,6 +358,9 @@ const styles = StyleSheet.create({
     color: colors.dark,
     fontSize: 15,
     fontFamily: fonts.sans.bold,
+  },
+  quickActionProfileTitle: {
+    letterSpacing: 0.2,
   },
   quickActionSubtitle: {
     color: colors.textMuted,
