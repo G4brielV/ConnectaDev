@@ -19,6 +19,7 @@ import {
 } from '@/shared/api/infrastructureApi';
 import { supportPointsStorage } from '@/shared/lib/storage/supportPointsStorage';
 import { SupportPointCard } from '@/features/infrastructure/ui/SupportPointCard';
+import { AppTopBar } from '@/shared/ui/AppTopBar';
 
 type FilterType = 'ALL' | 'COMPUTERS' | 'COMPAZ' | 'LIBRARY';
 
@@ -28,7 +29,11 @@ const DEFAULT_RECIFE_COORDS = {
   lng: -34.8718,
 };
 
-export function SupportPointsPage() {
+interface SupportPointsPageProps {
+  onBack?: () => void;
+}
+
+export function SupportPointsPage({ onBack }: SupportPointsPageProps) {
   const navigation = useNavigation();
 
   const [points, setPoints] = useState<SupportPoint[]>([]);
@@ -127,22 +132,15 @@ export function SupportPointsPage() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Pressable
-          style={styles.backButton}
-          onPress={() => navigation.goBack()}
-          accessibilityRole="button"
-          accessibilityLabel="Voltar"
-        >
-          <Feather name="arrow-left" size={20} color={colors.textPrimary} />
-        </Pressable>
-        <View style={styles.headerTextContainer}>
-          <Text style={styles.headerTitle}>Pontos de Apoio</Text>
-          <Text style={styles.headerSubtitle}>
-            Wi-Fi gratuito e locais de estudo na RMR
-          </Text>
-        </View>
+      <AppTopBar
+        title="Pontos de Apoio"
+        showBack
+        onBack={onBack ?? (() => navigation.goBack())}
+      />
+      <View style={styles.headerSubtitleContainer}>
+        <Text style={styles.headerSubtitle}>
+          Wi-Fi gratuito e locais de estudo na RMR
+        </Text>
       </View>
 
       {/* Banner de Modo Offline */}
@@ -246,26 +244,11 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.canvas,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  headerSubtitleContainer: {
     paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.light,
-    backgroundColor: colors.surface,
-  },
-  backButton: {
-    padding: 8,
-    marginRight: 8,
-  },
-  headerTextContainer: {
-    flex: 1,
-  },
-  headerTitle: {
-    fontFamily: fonts.sans.bold,
-    fontSize: 18,
-    color: colors.textPrimary,
+    paddingTop: 4,
+    paddingBottom: 10,
+    backgroundColor: colors.canvas,
   },
   headerSubtitle: {
     fontFamily: fonts.sans.regular,
