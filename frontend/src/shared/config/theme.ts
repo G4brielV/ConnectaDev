@@ -51,6 +51,7 @@ export const colors = {
   success: '#198754',
   warning: '#cdb380',
   danger: '#d9534f',
+  dangerDeep: '#8f2f2c',
   info: '#036564',
 } as const;
 
@@ -81,6 +82,7 @@ export const typography = {
 export const radius = {
   sm: 4,
   md: 8,
+  button: 12,
   lg: 16,
   pill: 9999,
 } as const;
