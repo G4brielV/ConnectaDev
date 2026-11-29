@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { colors, fonts, radius } from '@/shared/config/theme';
+import { Button } from '@/shared/ui/Button/Button';
 import {
   SupportPoint,
   fetchSupportPoints,
@@ -204,9 +205,12 @@ export function SupportPointsPage() {
           <Feather name="alert-circle" size={40} color={colors.danger} />
           <Text style={styles.errorTitle}>Não foi possível carregar</Text>
           <Text style={styles.errorMessage}>{errorMessage}</Text>
-          <Pressable style={styles.retryButton} onPress={() => loadPoints(true)}>
-            <Text style={styles.retryButtonText}>Tentar Novamente</Text>
-          </Pressable>
+          <Button
+            title="Tentar Novamente"
+            size="sm"
+            fullWidth={false}
+            onPress={() => loadPoints(true)}
+          />
         </View>
       ) : (
         <FlatList
@@ -347,17 +351,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 6,
     marginBottom: 16,
-  },
-  retryButton: {
-    backgroundColor: colors.primary,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-    borderRadius: radius.sm,
-  },
-  retryButtonText: {
-    fontFamily: fonts.sans.bold,
-    fontSize: 13,
-    color: colors.textOnPrimary,
   },
   emptyContainer: {
     alignItems: 'center',

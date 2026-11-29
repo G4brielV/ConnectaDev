@@ -340,8 +340,10 @@ const styles = StyleSheet.create({
   },
   startButton: {
     backgroundColor: "#036564",
-    paddingVertical: 14,
-    borderRadius: 10,
+    borderBottomWidth: 4,
+    borderBottomColor: "#00201f",
+    paddingVertical: 13,
+    borderRadius: 12,
     alignItems: "center",
   },
   startButtonText: {
@@ -387,7 +389,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: "#036564",
     paddingVertical: 12,
-    borderRadius: 10,
+    borderRadius: 12,
     alignItems: "center",
   },
   aiStartButtonText: {
@@ -413,9 +415,11 @@ const styles = StyleSheet.create({
   },
   quizLinkButton: {
     backgroundColor: "#036564",
+    borderBottomWidth: 4,
+    borderBottomColor: "#00201f",
     paddingHorizontal: 20,
     paddingVertical: 12,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   quizLinkText: {
     color: "#FFFFFF",

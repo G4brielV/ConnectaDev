@@ -640,7 +640,7 @@ const styles = StyleSheet.create({
   },
   createButton: {
     height: 50,
-    borderRadius: 14,
+    borderRadius: radius.button,
     backgroundColor: colors.primary,
     borderBottomWidth: chunky.ctaDepth,
     borderBottomColor: colors.primaryDeepest,

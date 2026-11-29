@@ -542,7 +542,7 @@ const styles = StyleSheet.create({
   },
   cta: {
     height: 52,
-    borderRadius: radius.md,
+    borderRadius: radius.button,
     backgroundColor: colors.primary,
     borderBottomWidth: chunky.ctaDepth,
     borderBottomColor: colors.primaryDeepest,
@@ -557,7 +557,7 @@ const styles = StyleSheet.create({
   secondaryButton: {
     width: 52,
     height: 52,
-    borderRadius: radius.md,
+    borderRadius: radius.button,
     borderWidth: 1.5,
     borderColor: colors.primary,
     alignItems: 'center',
@@ -567,12 +567,14 @@ const styles = StyleSheet.create({
   primaryButton: {
     marginTop: 8,
     backgroundColor: colors.primary,
-    borderRadius: radius.md,
+    borderBottomWidth: chunky.ctaDepth,
+    borderBottomColor: colors.primaryDeepest,
+    borderRadius: radius.button,
     paddingHorizontal: 20,
     paddingVertical: 12,
   },
   primaryButtonText: {
-    fontFamily: fonts.sans.semiBold,
+    fontFamily: fonts.sans.bold,
     fontSize: 14,
     color: colors.textOnPrimary,
   },

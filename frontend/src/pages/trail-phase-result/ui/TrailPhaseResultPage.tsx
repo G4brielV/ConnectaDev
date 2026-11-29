@@ -301,7 +301,7 @@ const styles = StyleSheet.create({
   },
   cta: {
     height: 52,
-    borderRadius: radius.md,
+    borderRadius: radius.button,
     backgroundColor: colors.primary,
     borderBottomWidth: chunky.ctaDepth,
     borderBottomColor: colors.primaryDeepest,

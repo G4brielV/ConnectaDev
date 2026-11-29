@@ -971,7 +971,7 @@ const styles = StyleSheet.create({
   secondaryFooterButton: {
     width: 52,
     height: 52,
-    borderRadius: 14,
+    borderRadius: radius.button,
     backgroundColor: colors.surface,
     borderWidth: 1.5,
     borderColor: colors.light,
@@ -985,7 +985,7 @@ const styles = StyleSheet.create({
   cta: {
     flex: 1,
     height: 52,
-    borderRadius: 14,
+    borderRadius: radius.button,
     backgroundColor: colors.primary,
     borderBottomWidth: chunky.ctaDepth,
     borderBottomColor: colors.primaryDeepest,

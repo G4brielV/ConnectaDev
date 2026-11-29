@@ -337,7 +337,7 @@ const styles = StyleSheet.create({
   },
   purchaseCta: {
     height: 48,
-    borderRadius: 14,
+    borderRadius: radius.button,
     backgroundColor: colors.secondary,
     borderBottomWidth: chunky.ctaDepth,
     borderBottomColor: colors.dark,

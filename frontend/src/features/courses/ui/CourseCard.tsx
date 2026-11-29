@@ -404,7 +404,7 @@ const styles = StyleSheet.create({
   },
   cta: {
     height: 44,
-    borderRadius: 12,
+    borderRadius: radius.button,
     backgroundColor: colors.primary,
     borderBottomWidth: chunky.ctaDepth,
     borderBottomColor: colors.primaryDeepest,
@@ -418,7 +418,7 @@ const styles = StyleSheet.create({
   ctaText: { fontFamily: fonts.sans.bold, fontSize: 14, color: colors.textOnPrimary },
   review: {
     height: 44,
-    borderRadius: 12,
+    borderRadius: radius.button,
     borderWidth: 1,
     borderColor: `${colors.primarySoft}AA`,
     backgroundColor: `${colors.primaryTint}26`,

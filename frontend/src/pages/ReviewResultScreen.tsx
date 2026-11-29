@@ -500,7 +500,9 @@ const styles = StyleSheet.create({
   },
   retryButton: {
     backgroundColor: "#036564",
-    paddingVertical: 16,
+    borderBottomWidth: 4,
+    borderBottomColor: "#00201f",
+    paddingVertical: 15,
     borderRadius: 12,
     alignItems: "center",
   },
@@ -510,14 +512,16 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   homeButton: {
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#F4EFE6",
+    borderWidth: 1,
+    borderColor: "#E8DDCB",
     paddingVertical: 14,
     borderRadius: 12,
     alignItems: "center",
   },
   homeButtonText: {
-    color: "#475569",
+    color: "#033649",
     fontSize: 15,
-    fontWeight: "600",
+    fontWeight: "700",
   },
 });
