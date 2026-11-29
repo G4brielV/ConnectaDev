@@ -34,7 +34,7 @@ export function StreakShieldCard({
           <View style={styles.headerTexts}>
             <Text style={styles.title}>Escudo de ofensiva</Text>
             <Text style={styles.subtitle}>
-              Protege sua ofensiva se você faltar 1 dia.
+              Protege sua ofensiva se você faltar 1 dia. Ganhe +1 ao subir de nível ou resgate com XP.
             </Text>
           </View>
         </View>

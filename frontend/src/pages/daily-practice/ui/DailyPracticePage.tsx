@@ -384,6 +384,17 @@ function Summary({ result, onClose, onTrainMore }: SummaryProps) {
         {result.leveledUp ? (
           <Text style={styles.levelUp}>Você subiu para o nível {result.currentLevel}!</Text>
         ) : null}
+        {(result.shieldsAwarded ?? 0) > 0 ? (
+          <View style={styles.shieldReward}>
+            <Feather name="shield" size={16} color={colors.secondary} />
+            <Text style={styles.shieldRewardText}>
+              +{result.shieldsAwarded}{' '}
+              {result.shieldsAwarded === 1
+                ? 'Escudo de ofensiva ganho por subir de nível!'
+                : 'Escudos de ofensiva ganhos por subir de nível!'}
+            </Text>
+          </View>
+        ) : null}
       </ScrollView>
       <StreakMilestoneModal milestone={result.streakMilestone} />
 
@@ -616,6 +627,23 @@ const styles = StyleSheet.create({
     maxWidth: 280,
   },
   levelUp: { fontFamily: fonts.sans.bold, fontSize: 14, color: colors.primary },
+  shieldReward: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#E5F2F6',
+    borderWidth: 1,
+    borderColor: '#C5E1EA',
+    borderRadius: radius.md,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  shieldRewardText: {
+    flexShrink: 1,
+    fontFamily: fonts.sans.bold,
+    fontSize: 13,
+    color: colors.secondary,
+  },
 });
 
 const OPTION_STYLE: Record<OptionTone, ViewStyle | null> = {

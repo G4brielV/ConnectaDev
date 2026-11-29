@@ -70,6 +70,8 @@ export interface ScoreLessonResult {
   perfect: boolean;
   currentStreak: number;
   longestStreak: number;
+  streakShields?: number;
+  shieldsAwarded?: number;
   streakStatus: StreakStatus;
   streakMilestone: StreakMilestoneReward | null;
   /** Correção pergunta a pergunta, com explicação */

@@ -46,6 +46,8 @@ export interface DailyPracticeResult {
   leveledUp: boolean;
   currentStreak: number;
   longestStreak: number;
+  streakShields?: number;
+  shieldsAwarded?: number;
   streakIncremented: boolean;
   streakStatus: StreakStatus;
   streakMilestone: StreakMilestoneReward | null;
