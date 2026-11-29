@@ -16,6 +16,7 @@ import { useAuth } from "../entities/session";
 import { fetchForumTopics, ForumTopic } from "../shared/api/forumApi";
 import type { RootStackParamList } from "../app/navigation/RootNavigator";
 import { AppTopBar } from "../shared/ui/AppTopBar";
+import { Button } from "../shared/ui/Button/Button";
 import { colors, fonts, radius, shadow, spacing } from "../shared/config/theme";
 
 export function ForumScreen() {
@@ -68,9 +69,12 @@ export function ForumScreen() {
         <AppTopBar title="Fórum" />
         <View style={styles.centered}>
           <Text style={styles.errorText}>{errorMessage}</Text>
-          <Pressable accessibilityRole="button" onPress={() => void loadTopics()} style={styles.primaryButton}>
-            <Text style={styles.primaryButtonText}>Tentar novamente</Text>
-          </Pressable>
+          <Button
+            title="Tentar novamente"
+            size="sm"
+            fullWidth={false}
+            onPress={() => void loadTopics()}
+          />
         </View>
       </SafeAreaView>
     );
@@ -113,15 +117,12 @@ export function ForumScreen() {
         )}
       />
       <View style={styles.createDock}>
-        <Pressable
+        <Button
+          title="Criar nova publicação"
+          leftIcon="edit-3"
           accessibilityLabel="Criar nova publicação"
-          accessibilityRole="button"
           onPress={() => navigation.navigate("ForumCreatePost")}
-          style={({ pressed }) => [styles.createButton, pressed && styles.createButtonPressed]}
-        >
-          <Feather name="edit-3" size={18} color={colors.textOnPrimary} />
-          <Text style={styles.createButtonText}>Criar nova publicação</Text>
-        </Pressable>
+        />
       </View>
     </SafeAreaView>
   );
@@ -132,9 +133,6 @@ const styles = StyleSheet.create({
   listContent: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: spacing.lg },
   header: { marginBottom: spacing.md },
   createDock: { backgroundColor: colors.canvas, borderTopColor: colors.light, borderTopWidth: 1, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
-  createButton: { alignItems: "center", backgroundColor: colors.primary, borderRadius: radius.md, flexDirection: "row", gap: 8, justifyContent: "center", minHeight: 48, paddingHorizontal: spacing.md },
-  createButtonPressed: { backgroundColor: colors.primaryActive },
-  createButtonText: { color: colors.textOnPrimary, fontFamily: fonts.sans.bold, fontSize: 12 },
   subtitle: { color: colors.textMuted, fontFamily: fonts.sans.regular, fontSize: 14, lineHeight: 20 },
   topicRow: { alignItems: "center", backgroundColor: colors.surface, borderRadius: radius.lg, flexDirection: "row", minHeight: 76, marginBottom: spacing.sm, padding: spacing.md, ...shadow.card },
   topicRowPressed: { backgroundColor: colors.creamSoft },
@@ -146,8 +144,6 @@ const styles = StyleSheet.create({
   centered: { alignItems: "center", backgroundColor: colors.canvas, flex: 1, justifyContent: "center", padding: spacing.lg },
   loadingText: { color: colors.textMuted, fontFamily: fonts.sans.regular, fontSize: 13, marginTop: spacing.sm },
   errorText: { color: colors.danger, fontFamily: fonts.sans.medium, fontSize: 15, lineHeight: 22, marginBottom: spacing.md, textAlign: "center" },
-  primaryButton: { backgroundColor: colors.primary, borderRadius: radius.pill, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
-  primaryButtonText: { color: colors.textOnPrimary, fontFamily: fonts.sans.semiBold, fontSize: 14 },
   emptyState: { alignItems: "center", paddingVertical: spacing.xl },
   emptyTitle: { color: colors.textPrimary, fontFamily: fonts.sans.semiBold, fontSize: 17 },
   emptyText: { color: colors.textMuted, fontFamily: fonts.sans.regular, fontSize: 14, marginTop: spacing.xs },

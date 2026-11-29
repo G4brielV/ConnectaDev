@@ -183,7 +183,14 @@ const styles = StyleSheet.create({
   actions: { flexDirection: "row", gap: 10, justifyContent: "flex-end", marginTop: 18 },
   cancelButton: { justifyContent: "center", paddingHorizontal: 10 },
   cancelText: { color: "#60717A", fontWeight: "700" },
-  submitButton: { backgroundColor: "#036564", borderRadius: 8, paddingHorizontal: 14, paddingVertical: 12 },
+  submitButton: {
+    backgroundColor: "#036564",
+    borderBottomColor: "#00201f",
+    borderBottomWidth: 4,
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
   disabledButton: { opacity: 0.5 },
   submitText: { color: "#FFFFFF", fontWeight: "700" },
 });

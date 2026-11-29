@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     height: 48,
     marginTop: 8,
-    borderRadius: radius.md,
+    borderRadius: radius.button,
     backgroundColor: colors.primary,
     borderBottomWidth: chunky.ctaDepth,
     borderBottomColor: colors.primaryDeepest,

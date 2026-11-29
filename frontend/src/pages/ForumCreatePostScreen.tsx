@@ -17,7 +17,7 @@ import { useAuth } from "../entities/session";
 import { createForumPost, fetchForumTopics, ForumTopic } from "../shared/api/forumApi";
 import { clearForumDraft, getForumDraft, saveForumDraft } from "../shared/lib/storage/forumDraft";
 import type { RootStackParamList } from "../app/navigation/RootNavigator";
-import { colors, fonts, radius, spacing } from "../shared/config/theme";
+import { chunky, colors, fonts, radius, spacing } from "../shared/config/theme";
 
 export function ForumCreatePostScreen() {
   const { token } = useAuth();
@@ -238,8 +238,8 @@ const styles = StyleSheet.create({
   contentInput: { minHeight: 170 },
   errorText: { color: "#B42318", fontSize: 13, lineHeight: 19, marginTop: 14 },
   counter: { color: colors.textMuted, fontFamily: fonts.sans.regular, fontSize: 12, marginTop: spacing.xs, textAlign: "right" },
-  submitButton: { alignItems: "center", backgroundColor: colors.primary, borderRadius: radius.pill, justifyContent: "center", marginTop: spacing.lg, minHeight: 50, paddingHorizontal: spacing.lg },
-  submitButtonDisabled: { backgroundColor: colors.primarySoft },
-  submitButtonPressed: { opacity: 0.85 },
-  submitButtonText: { color: colors.textOnPrimary, fontFamily: fonts.sans.semiBold, fontSize: 15 },
+  submitButton: { alignItems: "center", backgroundColor: colors.primary, borderBottomColor: colors.primaryDeepest, borderBottomWidth: chunky.ctaDepth, borderRadius: radius.button, justifyContent: "center", marginTop: spacing.lg, minHeight: 48, paddingHorizontal: spacing.lg },
+  submitButtonDisabled: { opacity: 0.55 },
+  submitButtonPressed: { borderBottomWidth: chunky.pressedDepth, transform: [{ translateY: 2 }] },
+  submitButtonText: { color: colors.textOnPrimary, fontFamily: fonts.sans.bold, fontSize: 15 },
 });

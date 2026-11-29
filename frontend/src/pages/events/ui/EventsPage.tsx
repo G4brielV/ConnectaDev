@@ -4,6 +4,7 @@ import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, T
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, fonts, radius, shadow, spacing } from '@/shared/config/theme';
 import { AppTopBar } from '@/shared/ui/AppTopBar';
+import { Button } from '@/shared/ui/Button/Button';
 import { fetchEvents } from '@/shared/api/eventsApi';
 import type { EventItem } from '@/shared/api/eventsApi';
 
@@ -61,9 +62,13 @@ export function EventsPage() {
         <AppTopBar title="Eventos" />
         <View style={styles.centered}>
           <Text style={styles.errorText}>{errorMessage}</Text>
-          <Pressable accessibilityRole="button" onPress={() => void loadEvents()} style={styles.retryButton}>
-            <Text style={styles.retryButtonText}>Tentar Novamente</Text>
-          </Pressable>
+          <Button
+            title="Tentar Novamente"
+            size="sm"
+            fullWidth={false}
+            onPress={() => void loadEvents()}
+            style={styles.retryButton}
+          />
         </View>
       </SafeAreaView>
     );
@@ -210,16 +215,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   retryButton: {
-    backgroundColor: colors.primary,
-    borderRadius: radius.pill,
     marginTop: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-  },
-  retryButtonText: {
-    color: colors.textOnPrimary,
-    fontFamily: fonts.sans.semiBold,
-    fontSize: 12,
   },
   content: {
     paddingHorizontal: 20,

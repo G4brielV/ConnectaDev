@@ -473,11 +473,13 @@ const styles = StyleSheet.create({
   emptyAction: {
     marginTop: 8,
     backgroundColor: colors.primary,
-    borderRadius: radius.md,
+    borderBottomWidth: chunky.ctaDepth,
+    borderBottomColor: colors.primaryDeepest,
+    borderRadius: radius.button,
     paddingHorizontal: 20,
     paddingVertical: 12,
   },
-  emptyActionText: { fontFamily: fonts.sans.semiBold, fontSize: 14, color: colors.textOnPrimary },
+  emptyActionText: { fontFamily: fonts.sans.bold, fontSize: 14, color: colors.textOnPrimary },
   ctaBar: {
     position: 'absolute',
     left: 12,
@@ -500,7 +502,7 @@ const styles = StyleSheet.create({
   },
   cta: {
     height: 52,
-    borderRadius: 14,
+    borderRadius: radius.button,
     backgroundColor: colors.primary,
     borderBottomWidth: chunky.ctaDepth,
     borderBottomColor: colors.primaryDeepest,

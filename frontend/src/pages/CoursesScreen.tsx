@@ -596,7 +596,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     borderBottomWidth: chunky.ctaDepth,
     borderBottomColor: colors.primaryDeepest,
-    borderRadius: 12,
+    borderRadius: radius.button,
     paddingHorizontal: 20,
     paddingVertical: 12,
   },

@@ -39,7 +39,7 @@ import {
   updateForumPost,
 } from "../shared/api/forumApi";
 import type { RootStackParamList } from "../app/navigation/RootNavigator";
-import { colors, fonts, radius, shadow, spacing } from "../shared/config/theme";
+import { chunky, colors, fonts, radius, shadow, spacing } from "../shared/config/theme";
 
 function formatDate(value: string): string {
   return new Intl.DateTimeFormat("pt-BR", {
@@ -645,8 +645,8 @@ const styles = StyleSheet.create({
   commentContent: { color: "#334155", fontSize: 14, lineHeight: 21, marginTop: 8 },
   centered: { alignItems: "center", flex: 1, justifyContent: "center", padding: 24 },
   errorText: { color: "#8B3434", fontSize: 15, lineHeight: 22, marginBottom: 16, textAlign: "center" },
-  primaryButton: { backgroundColor: "#036564", borderRadius: 10, paddingHorizontal: 18, paddingVertical: 14 },
-  primaryButtonText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
+  primaryButton: { backgroundColor: colors.primary, borderBottomColor: colors.primaryDeepest, borderBottomWidth: chunky.ctaDepth, borderRadius: radius.button, paddingHorizontal: 18, paddingVertical: 12 },
+  primaryButtonText: { color: colors.textOnPrimary, fontFamily: fonts.sans.bold, fontSize: 14 },
   emptyState: { alignItems: "center", paddingVertical: 36 },
   emptyTitle: { color: "#0F172A", fontSize: 16, fontWeight: "700" },
   emptyText: { color: "#64748B", fontSize: 14, lineHeight: 21, marginTop: 6, textAlign: "center" },
@@ -659,10 +659,10 @@ const styles = StyleSheet.create({
   commentInput: { color: "#0F172A", flex: 1, fontSize: 14, lineHeight: 20, maxHeight: 110, minHeight: 44, paddingHorizontal: 8, paddingVertical: 10 },
   sendButton: { alignItems: "center", alignSelf: "flex-end", backgroundColor: "#036564", borderRadius: 22, height: 44, justifyContent: "center", marginLeft: 8, width: 44 },
   sendButtonText: { color: "#FFFFFF", fontSize: 20, transform: [{ rotate: "-12deg" }] },
-  submitButton: { alignItems: "center", backgroundColor: colors.primary, borderRadius: radius.pill, justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.md },
-  submitButtonDisabled: { backgroundColor: "#A7C6C1" },
-  submitButtonPressed: { opacity: 0.85 },
-  submitButtonText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
+  submitButton: { alignItems: "center", backgroundColor: colors.primary, borderBottomColor: colors.primaryDeepest, borderBottomWidth: chunky.ctaDepth, borderRadius: radius.button, justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.md },
+  submitButtonDisabled: { opacity: 0.55 },
+  submitButtonPressed: { borderBottomWidth: chunky.pressedDepth, transform: [{ translateY: 2 }] },
+  submitButtonText: { color: colors.textOnPrimary, fontFamily: fonts.sans.bold, fontSize: 14 },
   commentError: { color: "#B42318", fontSize: 12, lineHeight: 18, marginTop: 10 },
   actionError: { backgroundColor: "#FEE4E2", color: "#B42318", fontSize: 13, lineHeight: 18, marginHorizontal: 20, marginTop: 8, padding: 10 },
   cacheBanner: { backgroundColor: "#FEF3C7", color: "#92400E", fontSize: 12, paddingHorizontal: 20, paddingVertical: 8, textAlign: "center" },
@@ -681,16 +681,16 @@ const styles = StyleSheet.create({
   deleteItemIcon: { alignItems: "center", backgroundColor: "#FDECEC", borderRadius: radius.sm, height: 32, justifyContent: "center", marginRight: spacing.sm, width: 32 },
   actionItemText: { color: colors.primary, flex: 1, fontFamily: fonts.sans.semiBold, fontSize: 15 },
   deleteActionText: { color: colors.danger, flex: 1, fontFamily: fonts.sans.semiBold, fontSize: 15 },
-  cancelAction: { alignItems: "center", backgroundColor: colors.creamSoft, borderRadius: radius.pill, marginTop: spacing.md, paddingVertical: spacing.sm },
-  cancelActionText: { color: colors.secondary, fontFamily: fonts.sans.semiBold, fontSize: 14 },
+  cancelAction: { alignItems: "center", backgroundColor: colors.creamSoft, borderColor: colors.light, borderRadius: radius.button, borderWidth: 1, marginTop: spacing.md, paddingVertical: 12 },
+  cancelActionText: { color: colors.secondary, fontFamily: fonts.sans.bold, fontSize: 14 },
   confirmModal: { backgroundColor: colors.surface, borderRadius: radius.lg, margin: spacing.lg, padding: spacing.lg, width: "90%" },
   confirmIcon: { alignItems: "center", alignSelf: "center", backgroundColor: "#FDECEC", borderRadius: radius.pill, height: 52, justifyContent: "center", marginBottom: spacing.md, width: 52 },
   confirmTitle: { color: colors.textPrimary, fontFamily: fonts.sans.bold, fontSize: 18, textAlign: "center" },
   confirmText: { color: colors.textMuted, fontFamily: fonts.sans.regular, fontSize: 14, lineHeight: 20, marginTop: spacing.sm, textAlign: "center" },
   confirmActions: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.lg },
-  confirmCancelButton: { alignItems: "center", backgroundColor: colors.creamSoft, borderRadius: radius.pill, flex: 1, justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.md },
-  confirmDeleteButton: { alignItems: "center", backgroundColor: colors.danger, borderRadius: radius.pill, flex: 1, flexDirection: "row", gap: spacing.xs, justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.md },
-  confirmDeleteText: { color: colors.textOnPrimary, fontFamily: fonts.sans.semiBold, fontSize: 14 },
+  confirmCancelButton: { alignItems: "center", backgroundColor: colors.creamSoft, borderColor: colors.light, borderRadius: radius.button, borderWidth: 1, flex: 1, justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.md },
+  confirmDeleteButton: { alignItems: "center", backgroundColor: colors.danger, borderBottomColor: colors.dangerDeep, borderBottomWidth: chunky.ctaDepth, borderRadius: radius.button, flex: 1, flexDirection: "row", gap: spacing.xs, justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.md },
+  confirmDeleteText: { color: colors.textOnPrimary, fontFamily: fonts.sans.bold, fontSize: 14 },
   editorModal: { backgroundColor: colors.surface, borderRadius: radius.lg, margin: spacing.lg, padding: spacing.lg, width: "90%" },
   editorHeader: { alignItems: "center", flexDirection: "row", gap: spacing.sm, marginBottom: spacing.sm },
   editorIcon: { alignItems: "center", backgroundColor: colors.creamSoft, borderRadius: radius.md, height: 40, justifyContent: "center", width: 40 },
@@ -699,5 +699,5 @@ const styles = StyleSheet.create({
   editContentInput: { minHeight: 130 },
   editorActions: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.md },
   editorActionButton: { flex: 1 },
-  editorCancelButton: { alignItems: "center", backgroundColor: colors.creamSoft, borderRadius: radius.pill, flex: 1, justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.md },
+  editorCancelButton: { alignItems: "center", backgroundColor: colors.creamSoft, borderColor: colors.light, borderRadius: radius.button, borderWidth: 1, flex: 1, justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.md },
 });
