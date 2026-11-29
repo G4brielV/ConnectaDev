@@ -282,5 +282,97 @@ describe("applyStudyActivity com escudo de ofensiva", () => {
     expect(upsert.mock.calls[0]?.[0]).toMatchObject({
       update: { currentStreak: 5, streakShields: 0 },
     });
+    expect(result.shieldsAwarded).toBe(0);
+    expect(result.streakShields).toBe(0);
+  });
+
+  it("concede +1 escudo automaticamente quando o usuário sobe de nível", async () => {
+    const today = new Date("2026-09-23T15:00:00Z");
+    const upsert = vi.fn().mockResolvedValue({});
+    const tx = {
+      userGamification: {
+        findUnique: vi.fn().mockResolvedValue({
+          totalXp: 90,
+          currentLevel: 1,
+          currentStreak: 2,
+          longestStreak: 2,
+          streakShields: 0,
+          lastActivityDate: today,
+        }),
+        upsert,
+      },
+      userActivityDay: { createMany: vi.fn().mockResolvedValue({ count: 0 }) },
+      xpEvent: { create: vi.fn().mockResolvedValue({}) },
+    } as unknown as Prisma.TransactionClient;
+
+    const result = await applyStudyActivity(tx, "user-1", 20, today);
+
+    expect(result.currentLevel).toBe(2);
+    expect(result.previousLevel).toBe(1);
+    expect(result.shieldsAwarded).toBe(1);
+    expect(result.streakShields).toBe(1);
+    expect(upsert.mock.calls[0]?.[0]).toMatchObject({
+      update: { totalXp: 110, currentLevel: 2, streakShields: 1 },
+    });
+  });
+
+  it("respeita o limite máximo de escudos ao subir de nível já com estoque cheio", async () => {
+    const today = new Date("2026-09-23T15:00:00Z");
+    const upsert = vi.fn().mockResolvedValue({});
+    const tx = {
+      userGamification: {
+        findUnique: vi.fn().mockResolvedValue({
+          totalXp: 195,
+          currentLevel: 2,
+          currentStreak: 3,
+          longestStreak: 3,
+          streakShields: MAX_STREAK_SHIELDS,
+          lastActivityDate: today,
+        }),
+        upsert,
+      },
+      userActivityDay: { createMany: vi.fn().mockResolvedValue({ count: 0 }) },
+      xpEvent: { create: vi.fn().mockResolvedValue({}) },
+    } as unknown as Prisma.TransactionClient;
+
+    const result = await applyStudyActivity(tx, "user-1", 20, today);
+
+    expect(result.currentLevel).toBe(3);
+    expect(result.shieldsAwarded).toBe(0);
+    expect(result.streakShields).toBe(MAX_STREAK_SHIELDS);
+    expect(upsert.mock.calls[0]?.[0]).toMatchObject({
+      update: { totalXp: 215, currentLevel: 3, streakShields: MAX_STREAK_SHIELDS },
+    });
+  });
+
+  it("repõe 1 escudo quando consome por ausência e sobe de nível na mesma atividade", async () => {
+    const wednesday = new Date("2026-09-23T15:00:00Z");
+    const monday = new Date("2026-09-21T15:00:00Z");
+    const upsert = vi.fn().mockResolvedValue({});
+    const tx = {
+      userGamification: {
+        findUnique: vi.fn().mockResolvedValue({
+          totalXp: 90,
+          currentLevel: 1,
+          currentStreak: 4,
+          longestStreak: 4,
+          streakShields: 1,
+          lastActivityDate: monday,
+        }),
+        upsert,
+      },
+      userActivityDay: { createMany: vi.fn().mockResolvedValue({ count: 1 }) },
+      xpEvent: { create: vi.fn().mockResolvedValue({}) },
+    } as unknown as Prisma.TransactionClient;
+
+    const result = await applyStudyActivity(tx, "user-1", 20, wednesday);
+
+    expect(result.currentStreak).toBe(5);
+    expect(result.currentLevel).toBe(2);
+    expect(result.shieldsAwarded).toBe(1);
+    expect(result.streakShields).toBe(1);
+    expect(upsert.mock.calls[0]?.[0]).toMatchObject({
+      update: { currentStreak: 5, currentLevel: 2, streakShields: 1 },
+    });
   });
 });
