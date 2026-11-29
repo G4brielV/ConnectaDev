@@ -27,20 +27,19 @@ import type { RootStackParamList } from "../app/navigation/RootNavigator";
 import { Toast } from "../shared/ui/Toast";
 import { CourseRatingModal } from "../features/courses/ui/CourseRatingModal";
 import { CourseCard } from "../features/courses/ui/CourseCard";
-import { userInitials } from "../features/courses/lib/courseCardView";
 import {
   applyBookmarkChange,
   applyRatingChange,
   buildSavedCourseIds,
 } from "../features/courses/lib/courseBookmarks";
 import { useGamification } from "../entities/gamification";
-import { XpProgressBar } from "../shared/ui/XpProgressBar/XpProgressBar";
+import { AppTopBar } from "../shared/ui/AppTopBar";
 import { colors, fonts, radius, shadow, chunky } from "../shared/config/theme";
 
 type CourseFilterTab = "recommended" | "favorites";
 
 function CoursesScreenContent() {
-  const { token, user } = useAuth();
+  const { token } = useAuth();
   const { refresh } = useGamification();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList, "Courses">>();
@@ -215,67 +214,56 @@ function CoursesScreenContent() {
 
   if (isLoading) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={colors.primary} />
+      <View style={styles.container}>
+        <AppTopBar title="Cursos" showBack={canGoBack} />
+        <View style={styles.centered}>
+          <ActivityIndicator size="large" color={colors.primary} />
+        </View>
       </View>
     );
   }
 
   if (errorMessage) {
     return (
-      <View style={styles.centered}>
-        <Feather name="wifi-off" size={28} color={colors.textMuted} />
-        <Text style={styles.errorText}>{errorMessage}</Text>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => {
-            void loadCourses("initial");
-          }}
-          style={({ pressed }) => [styles.primaryButton, pressed && styles.primaryButtonPressed]}
-        >
-          <Text style={styles.primaryButtonText}>Tentar Novamente</Text>
-        </Pressable>
-        {canGoBack ? (
+      <View style={styles.container}>
+        <AppTopBar title="Cursos" showBack={canGoBack} />
+        <View style={styles.centered}>
+          <Feather name="wifi-off" size={28} color={colors.textMuted} />
+          <Text style={styles.errorText}>{errorMessage}</Text>
           <Pressable
             accessibilityRole="button"
-            onPress={() => navigation.goBack()}
-            style={styles.backLink}
-            hitSlop={8}
+            onPress={() => {
+              void loadCourses("initial");
+            }}
+            style={({ pressed }) => [styles.primaryButton, pressed && styles.primaryButtonPressed]}
           >
-            <Text style={styles.backLinkText}>Voltar</Text>
+            <Text style={styles.primaryButtonText}>Tentar Novamente</Text>
           </Pressable>
-        ) : null}
+        </View>
       </View>
     );
   }
 
   if (!hasDiagnosis && bookmarkedCourses.length === 0) {
     return (
-      <View style={styles.centered}>
-        <View style={styles.emptyStateCard}>
-          <View style={styles.emptyStateIcon}>
-            <Feather name="compass" size={26} color={colors.primary} />
-          </View>
-          <Text style={styles.emptyStateTitle}>
-            Descubra seu perfil na tecnologia para receber indicações personalizadas
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => navigation.navigate("Quiz")}
-            style={({ pressed }) => [styles.primaryButton, pressed && styles.primaryButtonPressed]}
-          >
-            <Text style={styles.primaryButtonText}>Fazer Teste Vocacional</Text>
-          </Pressable>
-          {canGoBack ? (
+      <View style={styles.container}>
+        <AppTopBar title="Cursos" showBack={canGoBack} />
+        <View style={styles.centered}>
+          <View style={styles.emptyStateCard}>
+            <View style={styles.emptyStateIcon}>
+              <Feather name="compass" size={26} color={colors.primary} />
+            </View>
+            <Text style={styles.emptyStateTitle}>
+              Descubra seu perfil na tecnologia para receber indicações personalizadas
+            </Text>
             <Pressable
               accessibilityRole="button"
-              onPress={() => navigation.goBack()}
-              style={styles.backLink}
-              hitSlop={8}
+              onPress={() => navigation.navigate("Quiz")}
+              style={({ pressed }) => [styles.primaryButton, pressed && styles.primaryButtonPressed]}
             >
-              <Text style={styles.backLinkText}>Voltar</Text>
+              <Text style={styles.primaryButtonText}>Fazer Teste Vocacional</Text>
             </Pressable>
-          ) : null}
+          </View>
         </View>
       </View>
     );
@@ -289,6 +277,7 @@ function CoursesScreenContent() {
 
   return (
     <View style={styles.container}>
+      <AppTopBar title="Cursos" showBack={canGoBack} />
       <FlatList
         data={displayedCourses}
         keyExtractor={(course) => course.id}
@@ -306,38 +295,6 @@ function CoursesScreenContent() {
         }
         ListHeaderComponent={
           <View style={styles.listHeader}>
-            <XpProgressBar />
-
-            <View style={styles.navBar}>
-              {canGoBack ? (
-                <Pressable
-                  accessibilityLabel="Voltar"
-                  accessibilityRole="button"
-                  onPress={() => navigation.goBack()}
-                  style={styles.backButton}
-                  hitSlop={6}
-                >
-                  <Feather name="chevron-left" size={20} color={colors.textPrimary} />
-                </Pressable>
-              ) : (
-                <View style={styles.navSpacer} />
-              )}
-              <View style={styles.brand}>
-                <View style={styles.brandDot} />
-                <Text style={styles.brandText}>CONNECTADEV</Text>
-              </View>
-              <Pressable
-                accessibilityLabel="Meu Perfil"
-                accessibilityRole="button"
-                onPress={() => navigation.navigate("Home", { tab: "profile" })}
-                style={styles.avatar}
-                hitSlop={6}
-              >
-                <Text style={styles.avatarText}>{userInitials(user?.name, user?.email)}</Text>
-                <View style={styles.onlineDot} />
-              </Pressable>
-            </View>
-
             <View style={styles.titleSection}>
               <View style={styles.filterTabs} accessibilityRole="tablist">
                 <Pressable
@@ -528,55 +485,8 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 24,
   },
-  listContent: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 24 },
+  listContent: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 24 },
   listHeader: { gap: 12, marginBottom: 16 },
-  navBar: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: 4,
-  },
-  backButton: {
-    width: 36,
-    height: 36,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 12,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.light,
-  },
-  navSpacer: { width: 36 },
-  brand: { flexDirection: "row", alignItems: "center", gap: 6 },
-  brandDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary },
-  brandText: {
-    fontFamily: fonts.sans.extraBold,
-    fontSize: 14,
-    letterSpacing: 2.4,
-    color: colors.primary,
-  },
-  avatar: {
-    width: 36,
-    height: 36,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 18,
-    backgroundColor: colors.primary,
-    borderWidth: 2,
-    borderColor: colors.surface,
-  },
-  avatarText: { fontFamily: fonts.sans.semiBold, fontSize: 12, color: colors.textOnPrimary },
-  onlineDot: {
-    position: "absolute",
-    right: -1,
-    bottom: -1,
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: "#10B981",
-    borderWidth: 2,
-    borderColor: colors.surface,
-  },
   titleSection: { gap: 8 },
   filterTabs: {
     flexDirection: "row",
@@ -692,6 +602,4 @@ const styles = StyleSheet.create({
   },
   primaryButtonPressed: { borderBottomWidth: chunky.pressedDepth, transform: [{ translateY: 2 }] },
   primaryButtonText: { fontFamily: fonts.sans.bold, fontSize: 14, color: colors.textOnPrimary },
-  backLink: { paddingVertical: 8 },
-  backLinkText: { fontFamily: fonts.sans.semiBold, fontSize: 14, color: colors.textMuted },
 });

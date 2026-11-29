@@ -15,6 +15,7 @@ import { Feather } from "@expo/vector-icons";
 import { useAuth } from "../entities/session";
 import { fetchForumTopics, ForumTopic } from "../shared/api/forumApi";
 import type { RootStackParamList } from "../app/navigation/RootNavigator";
+import { AppTopBar } from "../shared/ui/AppTopBar";
 import { colors, fonts, radius, shadow, spacing } from "../shared/config/theme";
 
 export function ForumScreen() {
@@ -50,36 +51,43 @@ export function ForumScreen() {
   }, [loadTopics]);
 
   if (isLoading) {
-    return <View style={styles.centered}><ActivityIndicator size="large" color={colors.primary} /><Text style={styles.loadingText}>Carregando discussões...</Text></View>;
+    return (
+      <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
+        <AppTopBar title="Fórum" />
+        <View style={styles.centered}>
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text style={styles.loadingText}>Carregando discussões...</Text>
+        </View>
+      </SafeAreaView>
+    );
   }
 
   if (errorMessage) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.errorText}>{errorMessage}</Text>
-        <Pressable accessibilityRole="button" onPress={() => void loadTopics()} style={styles.primaryButton}>
-          <Text style={styles.primaryButtonText}>Tentar novamente</Text>
-        </Pressable>
-      </View>
+      <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
+        <AppTopBar title="Fórum" />
+        <View style={styles.centered}>
+          <Text style={styles.errorText}>{errorMessage}</Text>
+          <Pressable accessibilityRole="button" onPress={() => void loadTopics()} style={styles.primaryButton}>
+            <Text style={styles.primaryButtonText}>Tentar novamente</Text>
+          </Pressable>
+        </View>
+      </SafeAreaView>
     );
   }
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
+      <AppTopBar title="Fórum" />
       <FlatList
         data={topics}
         keyExtractor={(topic) => topic.slug}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={() => void loadTopics(true)} tintColor="#036564" />}
+        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={() => void loadTopics(true)} tintColor={colors.primary} />}
         ListHeaderComponent={
-          <View style={styles.headerRow}>
-            <View style={styles.header}>
-              <Text style={styles.eyebrow}>CONNECTA<Text style={styles.eyebrowStrong}>DEV</Text></Text>
-              <Text style={styles.title}>Fórum</Text>
-              <Text style={styles.subtitle}>Encontre conversas sobre tecnologia, carreira e aprendizado.</Text>
-            </View>
-            <View style={styles.headerIcon}><Feather name="message-circle" size={24} color={colors.primary} /></View>
+          <View style={styles.header}>
+            <Text style={styles.subtitle}>Encontre conversas sobre tecnologia, carreira e aprendizado.</Text>
           </View>
         }
         ListEmptyComponent={
@@ -121,13 +129,8 @@ export function ForumScreen() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.canvas },
-  listContent: { padding: spacing.lg, paddingBottom: spacing.lg },
-  headerRow: { alignItems: "center", flexDirection: "row", paddingTop: spacing.sm },
-  header: { flex: 1, marginBottom: spacing.lg, paddingRight: spacing.md },
-  eyebrow: { color: colors.secondary, fontFamily: fonts.sans.bold, fontSize: 12, letterSpacing: 1.3 },
-  eyebrowStrong: { color: colors.primary },
-  title: { color: colors.textPrimary, fontFamily: fonts.sans.bold, fontSize: 26, marginTop: spacing.xs, marginBottom: spacing.sm },
-  headerIcon: { alignItems: "center", backgroundColor: colors.creamSoft, borderRadius: radius.lg, height: 52, justifyContent: "center", width: 52 },
+  listContent: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: spacing.lg },
+  header: { marginBottom: spacing.md },
   createDock: { backgroundColor: colors.canvas, borderTopColor: colors.light, borderTopWidth: 1, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
   createButton: { alignItems: "center", backgroundColor: colors.primary, borderRadius: radius.md, flexDirection: "row", gap: 8, justifyContent: "center", minHeight: 48, paddingHorizontal: spacing.md },
   createButtonPressed: { backgroundColor: colors.primaryActive },

@@ -21,12 +21,11 @@ import {
   TrailMapPhase,
 } from '@/shared/api/trailMapApi';
 import { colors, fonts, radius, shadow, chunky } from '@/shared/config/theme';
-import { Logo } from '@/shared/ui/Logo';
 import type { RootStackParamList } from '@/app/navigation/RootNavigator';
 import { PhasePath } from './PhasePath';
 import { UnitBanner, UnitHero } from './UnitHeader';
 import { focusedUnitId, isUnitExpandedByDefault, unitState } from '../trailMapLayout';
-import { XpProgressBar } from '@/shared/ui/XpProgressBar/XpProgressBar';
+import { AppTopBar } from '@/shared/ui/AppTopBar';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'Home'>;
 
@@ -104,6 +103,7 @@ export function TrailMapPage() {
   if (isLoading) {
     return (
       <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
+        <AppTopBar title="Sua trilha" />
         <View style={styles.centered}>
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
@@ -120,16 +120,7 @@ export function TrailMapPage() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
-      <View style={styles.header}>
-        <View style={styles.headerBrand}>
-          <Logo size={34} showWordmark={false} />
-          <View style={styles.headerTexts}>
-            <Text style={styles.headerEyebrow}>CONNECTADEV</Text>
-            <Text style={styles.headerTitle}>Sua trilha</Text>
-          </View>
-        </View>
-      </View>
-      <XpProgressBar />
+      <AppTopBar title="Sua trilha" />
 
       {map?.trail ? (
         <View style={styles.overall}>
@@ -351,27 +342,9 @@ function EmptyState({ icon, title, description, actionLabel, onPress }: EmptySta
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.canvas },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    paddingHorizontal: 20,
-    paddingTop: 4,
-    paddingBottom: 8,
-    backgroundColor: colors.canvas,
-  },
-  headerBrand: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  headerTexts: { flex: 1 },
-  headerEyebrow: {
-    fontFamily: fonts.mono.medium,
-    fontSize: 10,
-    letterSpacing: 0.8,
-    color: colors.textMuted,
-  },
-  headerTitle: { fontFamily: fonts.sans.extraBold, fontSize: 20, color: colors.textPrimary },
   overall: {
     paddingHorizontal: 20,
+    paddingTop: 12,
     paddingBottom: 12,
     gap: 6,
     borderBottomWidth: 1,

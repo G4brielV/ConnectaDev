@@ -3,7 +3,7 @@ import { Feather } from '@expo/vector-icons';
 import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, fonts, radius, shadow, spacing } from '@/shared/config/theme';
-import { XpProgressBar } from '@/shared/ui/XpProgressBar/XpProgressBar';
+import { AppTopBar } from '@/shared/ui/AppTopBar';
 import { fetchEvents } from '@/shared/api/eventsApi';
 import type { EventItem } from '@/shared/api/eventsApi';
 
@@ -45,41 +45,37 @@ export function EventsPage() {
 
   if (isLoading) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={styles.loadingText}>Buscando eventos...</Text>
-      </View>
+      <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
+        <AppTopBar title="Eventos" />
+        <View style={styles.centered}>
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text style={styles.loadingText}>Buscando eventos...</Text>
+        </View>
+      </SafeAreaView>
     );
   }
 
   if (errorMessage) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.errorText}>{errorMessage}</Text>
-        <Pressable accessibilityRole="button" onPress={() => void loadEvents()} style={styles.retryButton}>
-          <Text style={styles.retryButtonText}>Tentar Novamente</Text>
-        </Pressable>
-      </View>
+      <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
+        <AppTopBar title="Eventos" />
+        <View style={styles.centered}>
+          <Text style={styles.errorText}>{errorMessage}</Text>
+          <Pressable accessibilityRole="button" onPress={() => void loadEvents()} style={styles.retryButton}>
+            <Text style={styles.retryButtonText}>Tentar Novamente</Text>
+          </Pressable>
+        </View>
+      </SafeAreaView>
     );
   }
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
-      <XpProgressBar />
+      <AppTopBar title="Eventos" />
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.header}>
-          <View style={styles.brand}>
-            <Text style={styles.eyebrow}>CONNECTA<Text style={styles.eyebrowStrong}>DEV</Text></Text>
-            <Text style={styles.title}>Eventos próximos</Text>
-          </View>
-          <View style={styles.calendarIcon}>
-            <Feather name="calendar" size={22} color={colors.primary} />
-          </View>
-        </View>
-
         <View style={styles.introCard}>
           <View style={styles.introIcon}>
             <Feather name="map-pin" size={20} color={colors.secondary} />
@@ -226,39 +222,9 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   content: {
-    padding: spacing.lg,
+    paddingHorizontal: 20,
+    paddingTop: 14,
     paddingBottom: spacing.xl,
-  },
-  header: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: spacing.lg,
-  },
-  brand: {
-    gap: spacing.xs,
-  },
-  eyebrow: {
-    color: colors.secondary,
-    fontFamily: fonts.sans.bold,
-    fontSize: 12,
-    letterSpacing: 1.3,
-  },
-  eyebrowStrong: {
-    color: colors.primary,
-  },
-  title: {
-    color: colors.textPrimary,
-    fontFamily: fonts.sans.bold,
-    fontSize: 26,
-  },
-  calendarIcon: {
-    alignItems: 'center',
-    backgroundColor: colors.accentSoft,
-    borderRadius: radius.md,
-    height: 44,
-    justifyContent: 'center',
-    width: 44,
   },
   introCard: {
     alignItems: 'center',
