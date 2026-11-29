@@ -1,6 +1,10 @@
 import { FastifyInstance } from "fastify";
 import { getCourseRecommendationsController } from "../controllers/getCourseRecommendations.controller";
-import { bookmarkCourseController } from "../controllers/bookmarkCourse.controller";
+import { getBookmarkedCoursesController } from "../controllers/getBookmarkedCourses.controller";
+import {
+  bookmarkCourseController,
+  unbookmarkCourseController,
+} from "../controllers/bookmarkCourse.controller";
 import { rateCourseController } from "../controllers/rateCourse.controller";
 
 export async function courseRoutes(fastify: FastifyInstance) {
@@ -8,9 +12,17 @@ export async function courseRoutes(fastify: FastifyInstance) {
     "/api/courses/recommendations",
     getCourseRecommendationsController,
   );
+  fastify.get(
+    "/api/courses/bookmarks",
+    getBookmarkedCoursesController,
+  );
   fastify.post(
     "/api/courses/:courseId/bookmark",
     bookmarkCourseController,
+  );
+  fastify.delete(
+    "/api/courses/:courseId/bookmark",
+    unbookmarkCourseController,
   );
   fastify.post(
     "/api/courses/:courseId/ratings",

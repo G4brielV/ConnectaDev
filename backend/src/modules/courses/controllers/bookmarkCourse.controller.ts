@@ -1,7 +1,7 @@
 import { FastifyReply, FastifyRequest } from "fastify";
 import { auth, ensureDevelopmentUser } from "../../../lib/auth";
 import { AppError } from "../../../shared/errors/AppError";
-import { bookmarkCourse } from "../services/bookmarkCourse.service";
+import { bookmarkCourse, unbookmarkCourse } from "../services/bookmarkCourse.service";
 
 interface BookmarkCourseRequest {
   Params: {
@@ -9,10 +9,10 @@ interface BookmarkCourseRequest {
   };
 }
 
-export async function bookmarkCourseController(
-  request: FastifyRequest<BookmarkCourseRequest>,
-  reply: FastifyReply,
-): Promise<FastifyReply> {
+async function resolveUserId(
+  request: FastifyRequest,
+  unauthenticatedMessage: string,
+): Promise<string> {
   const headers = new Headers();
   for (const [key, value] of Object.entries(request.headers)) {
     if (typeof value === "string") headers.set(key, value);
@@ -21,12 +21,28 @@ export async function bookmarkCourseController(
 
   const session = await auth.api.getSession({ headers });
   if (!session && process.env.NODE_ENV === "production") {
-    throw new AppError("É necessário estar autenticado para salvar cursos.", 401);
+    throw new AppError(unauthenticatedMessage, 401);
   }
 
-  const userId = session?.user.id ?? await ensureDevelopmentUser();
+  return session?.user.id ?? (await ensureDevelopmentUser());
+}
+
+export async function bookmarkCourseController(
+  request: FastifyRequest<BookmarkCourseRequest>,
+  reply: FastifyReply,
+): Promise<FastifyReply> {
+  const courseId = request.params.courseId?.trim();
+  if (!courseId) {
+    throw new AppError("Curso inválido.", 400);
+  }
+
+  const userId = await resolveUserId(
+    request,
+    "É necessário estar autenticado para salvar cursos.",
+  );
+
   try {
-    await bookmarkCourse(userId, request.params.courseId);
+    await bookmarkCourse(userId, courseId);
   } catch (error: unknown) {
     if (error instanceof Error && error.message === "Curso não encontrado.") {
       throw new AppError(error.message, 404);
@@ -35,4 +51,23 @@ export async function bookmarkCourseController(
   }
 
   return reply.status(201).send({ saved: true });
+}
+
+export async function unbookmarkCourseController(
+  request: FastifyRequest<BookmarkCourseRequest>,
+  reply: FastifyReply,
+): Promise<FastifyReply> {
+  const courseId = request.params.courseId?.trim();
+  if (!courseId) {
+    throw new AppError("Curso inválido.", 400);
+  }
+
+  const userId = await resolveUserId(
+    request,
+    "É necessário estar autenticado para remover cursos dos favoritos.",
+  );
+
+  await unbookmarkCourse(userId, courseId);
+
+  return reply.status(200).send({ saved: false });
 }

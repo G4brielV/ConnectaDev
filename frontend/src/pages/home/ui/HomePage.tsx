@@ -10,8 +10,7 @@ import { LogoutConfirmationModal } from '@/features/auth';
 import { useGamification } from '@/entities/gamification';
 import { fetchQuizDiagnosis } from '@/shared/api/quizApi';
 import { colors, fonts, radius, shadow, spacing } from '@/shared/config/theme';
-import { Logo } from '@/shared/ui/Logo';
-import { XpProgressBar } from '@/shared/ui/XpProgressBar/XpProgressBar';
+import { AppTopBar } from '@/shared/ui/AppTopBar';
 import { RestartTrailModal } from './RestartTrailModal';
 
 function getUserInitials(name?: string | null, email?: string | null): string {
@@ -27,7 +26,7 @@ function getUserInitials(name?: string | null, email?: string | null): string {
 
 export function HomePage() {
   const { user, token, logout } = useAuth();
-  const { refresh } = useGamification();
+  const { currentLevel, refresh } = useGamification();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList, 'Home'>>();
   const [currentArea, setCurrentArea] = useState<string | null>(null);
   const [isRestartTrailModalVisible, setIsRestartTrailModalVisible] = useState(false);
@@ -78,16 +77,7 @@ export function HomePage() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
-      <View style={styles.header}>
-        <View style={styles.headerBrand}>
-          <Logo size={34} showWordmark={false} />
-          <View style={styles.headerTexts}>
-            <Text style={styles.headerEyebrow}>CONNECTADEV</Text>
-            <Text style={styles.headerTitle}>Perfil</Text>
-          </View>
-        </View>
-      </View>
-      <XpProgressBar />
+      <AppTopBar title="Perfil" showAvatar={false} />
 
       <ScrollView
         contentContainerStyle={styles.container}
@@ -106,14 +96,20 @@ export function HomePage() {
                 {user.email}
               </Text>
             ) : null}
-            {currentArea ? (
-              <View style={styles.areaBadge}>
-                <Feather name="compass" size={12} color={colors.primary} />
-                <Text style={styles.areaBadgeText} numberOfLines={1}>
-                  {currentArea}
-                </Text>
+            <View style={styles.badgesRow}>
+              <View style={styles.levelBadge}>
+                <Feather name="zap" size={12} color={colors.primary} />
+                <Text style={styles.levelBadgeText}>Nível {currentLevel}</Text>
               </View>
-            ) : null}
+              {currentArea ? (
+                <View style={styles.areaBadge}>
+                  <Feather name="compass" size={12} color={colors.primary} />
+                  <Text style={styles.areaBadgeText} numberOfLines={1}>
+                    {currentArea}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
           </View>
         </View>
 
@@ -189,40 +185,10 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.canvas,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    paddingHorizontal: 20,
-    paddingTop: 4,
-    paddingBottom: 8,
-    backgroundColor: colors.canvas,
-  },
-  headerBrand: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  headerTexts: {
-    flex: 1,
-  },
-  headerEyebrow: {
-    fontFamily: fonts.mono.medium,
-    fontSize: 10,
-    letterSpacing: 0.8,
-    color: colors.textMuted,
-  },
-  headerTitle: {
-    fontFamily: fonts.sans.extraBold,
-    fontSize: 20,
-    color: colors.textPrimary,
-  },
   container: {
     flexGrow: 1,
     paddingHorizontal: 20,
-    paddingTop: 20,
+    paddingTop: 16,
     paddingBottom: spacing.xl,
     gap: 24,
   },
@@ -266,6 +232,27 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.textMuted,
   },
+  badgesRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 4,
+  },
+  levelBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: `${colors.primaryTint}55`,
+    borderRadius: radius.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  levelBadgeText: {
+    fontFamily: fonts.sans.bold,
+    fontSize: 12,
+    color: colors.primary,
+  },
   areaBadge: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
@@ -275,7 +262,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    marginTop: 4,
   },
   areaBadgeText: {
     fontFamily: fonts.sans.semiBold,

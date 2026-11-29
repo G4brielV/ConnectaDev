@@ -36,6 +36,11 @@ export async function getCourseRecommendations(
       externalUrl: true,
       tags: true,
       areas: true,
+      bookmarks: {
+        where: { userId },
+        select: { id: true },
+        take: 1,
+      },
       ratings: {
         where: { userId },
         select: { rating: true, comment: true, matchedProfile: true },
@@ -63,6 +68,7 @@ export async function getCourseRecommendations(
           level: course.level,
           external_url: course.externalUrl,
           tags,
+          isBookmarked: course.bookmarks.length > 0,
           userRating: course.ratings[0] ?? null,
         },
         score: (areaMatch ? 100 : 0) + technologyMatches,

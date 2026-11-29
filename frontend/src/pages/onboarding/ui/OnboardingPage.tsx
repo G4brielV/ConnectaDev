@@ -36,8 +36,8 @@ const STEPS: OnboardingStep[] = [
   {
     badge: 'Aprenda na Prática',
     badgeIcon: 'zap',
-    title: 'Do vestibular ao código do seu primeiro emprego.',
-    subtitle: 'Exercícios rápidos, simulados para UFPE/UPE e trilhas alinhadas ao que as empresas exigem.',
+    title: 'Do zero ao código do seu primeiro emprego.',
+    subtitle: 'Trilhas gamificadas, prática diária e cursos gratuitos alinhados ao que o mercado exige.',
     align: 'center',
     Hero: PracticeHero,
   },

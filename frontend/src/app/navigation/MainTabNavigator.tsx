@@ -2,7 +2,8 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { View, Text, StyleSheet, Pressable, Modal } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
-import type { RouteProp, NavigationProp } from '@react-navigation/native';
+import type { RouteProp } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { HomePage } from '@/pages/home';
 import { TrailMapPage } from '@/pages/trail-map';
@@ -43,7 +44,7 @@ const TABS: TabItem[] = [
 
 export function MainTabNavigator() {
   const route = useRoute<RouteProp<RootStackParamList, 'Home'>>();
-  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList, 'Home'>>();
   const [activeTab, setActiveTab] = useState<MainTabType>(route.params?.tab || 'trail');
   const [isQuickActionsVisible, setIsQuickActionsVisible] = useState(false);
   const insets = useSafeAreaInsets();
@@ -51,8 +52,9 @@ export function MainTabNavigator() {
   useEffect(() => {
     if (route.params?.tab) {
       setActiveTab(route.params.tab);
+      navigation.setParams({ tab: undefined });
     }
-  }, [route.params?.tab]);
+  }, [navigation, route.params?.tab]);
 
   const isMoreActive =
     isQuickActionsVisible ||
