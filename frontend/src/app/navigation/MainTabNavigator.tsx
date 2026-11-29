@@ -10,11 +10,19 @@ import { TrailMapPage } from '@/pages/trail-map';
 import { CoursesScreen } from '@/pages/CoursesScreen';
 import { JobsScreen } from '@/pages/JobsScreen';
 import { ForumScreen } from '@/pages/ForumScreen';
+import { SupportPointsPage } from '@/pages/support-points';
 import { colors, fonts } from '@/shared/config/theme';
 import type { RootStackParamList } from './RootNavigator';
 import { EventsPage } from '@/pages/events/ui/EventsPage';
 
-export type MainTabType = 'trail' | 'courses' | 'jobs' | 'events' | 'forum' | 'profile';
+export type MainTabType =
+  | 'trail'
+  | 'courses'
+  | 'jobs'
+  | 'events'
+  | 'forum'
+  | 'profile'
+  | 'supportPoints';
 
 interface TabContextType {
   activeTab: MainTabType;
@@ -46,6 +54,8 @@ export function MainTabNavigator() {
   const route = useRoute<RouteProp<RootStackParamList, 'Home'>>();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList, 'Home'>>();
   const [activeTab, setActiveTab] = useState<MainTabType>(route.params?.tab || 'trail');
+  const [tabBeforeSupportPoints, setTabBeforeSupportPoints] =
+    useState<MainTabType>('trail');
   const [isQuickActionsVisible, setIsQuickActionsVisible] = useState(false);
   const insets = useSafeAreaInsets();
 
@@ -60,7 +70,8 @@ export function MainTabNavigator() {
     isQuickActionsVisible ||
     activeTab === 'events' ||
     activeTab === 'forum' ||
-    activeTab === 'profile';
+    activeTab === 'profile' ||
+    activeTab === 'supportPoints';
 
   return (
     <TabContext.Provider value={{ activeTab, setActiveTab }}>
@@ -84,6 +95,11 @@ export function MainTabNavigator() {
           </View>
           <View style={[styles.screenWrapper, activeTab === 'profile' ? styles.screenActive : styles.screenHidden]}>
             <HomePage />
+          </View>
+          <View style={[styles.screenWrapper, activeTab === 'supportPoints' ? styles.screenActive : styles.screenHidden]}>
+            <SupportPointsPage
+              onBack={() => setActiveTab(tabBeforeSupportPoints)}
+            />
           </View>
         </View>
 
@@ -142,15 +158,15 @@ export function MainTabNavigator() {
           animationType="fade"
           onRequestClose={() => setIsQuickActionsVisible(false)}
         >
-          <Pressable
-            style={styles.quickActionsOverlay}
-            onPress={() => setIsQuickActionsVisible(false)}
-            accessibilityRole="button"
-            accessibilityLabel="Fechar hub de ações"
-          >
+          <View style={styles.quickActionsOverlay}>
             <Pressable
+              style={styles.quickActionsBackdrop}
+              onPress={() => setIsQuickActionsVisible(false)}
+              accessibilityRole="button"
+              accessibilityLabel="Fechar hub de ações"
+            />
+            <View
               style={[styles.quickActionsSheet, { paddingBottom: Math.max(insets.bottom, 20) }]}
-              onPress={(event) => event.stopPropagation()}
             >
               <View style={styles.quickActionsHandle} />
               <Text style={styles.quickActionsTitle}>Hub de ações</Text>
@@ -159,7 +175,10 @@ export function MainTabNavigator() {
                 accessibilityRole="button"
                 onPress={() => {
                   setIsQuickActionsVisible(false);
-                  navigation.navigate('SupportPoints');
+                  if (activeTab !== 'supportPoints') {
+                    setTabBeforeSupportPoints(activeTab);
+                  }
+                  setActiveTab('supportPoints');
                 }}
               >
                 <View style={styles.quickActionIcon}>
@@ -178,7 +197,7 @@ export function MainTabNavigator() {
                 accessibilityRole="button"
                 onPress={() => {
                   setIsQuickActionsVisible(false);
-                  navigation.navigate('Courses');
+                  setActiveTab('courses');
                 }}
               >
                 <View style={styles.quickActionIcon}>
@@ -249,8 +268,8 @@ export function MainTabNavigator() {
                 </View>
                 <Feather name="chevron-right" size={20} color={colors.textMuted} />
               </Pressable>
-            </Pressable>
-          </Pressable>
+            </View>
+          </View>
         </Modal>
       </View>
     </TabContext.Provider>
@@ -299,6 +318,13 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-end',
     backgroundColor: 'rgba(3, 22, 52, 0.45)',
+  },
+  quickActionsBackdrop: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
   },
   quickActionsSheet: {
     backgroundColor: colors.surface,
