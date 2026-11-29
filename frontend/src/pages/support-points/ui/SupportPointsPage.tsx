@@ -28,7 +28,11 @@ const DEFAULT_RECIFE_COORDS = {
   lng: -34.8718,
 };
 
-export function SupportPointsPage() {
+interface SupportPointsPageProps {
+  onBack?: () => void;
+}
+
+export function SupportPointsPage({ onBack }: SupportPointsPageProps) {
   const navigation = useNavigation();
 
   const [points, setPoints] = useState<SupportPoint[]>([]);
@@ -127,11 +131,16 @@ export function SupportPointsPage() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
-      {/* Header */}
       <View style={styles.header}>
         <Pressable
           style={styles.backButton}
-          onPress={() => navigation.goBack()}
+          onPress={() => {
+            if (onBack) {
+              onBack();
+            } else {
+              navigation.goBack();
+            }
+          }}
           accessibilityRole="button"
           accessibilityLabel="Voltar"
         >

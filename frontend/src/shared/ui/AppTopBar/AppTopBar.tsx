@@ -1,5 +1,5 @@
-import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import React, { useEffect, useState } from "react";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -8,6 +8,7 @@ import { useGamification } from "@/entities/gamification";
 import type { RootStackParamList } from "@/app/navigation/RootNavigator";
 import { colors, fonts, radius } from "@/shared/config/theme";
 import { Logo } from "@/shared/ui/Logo";
+import { getUserInitials } from "@/shared/lib/userInitials";
 
 const XP_PER_LEVEL = 100;
 
@@ -16,17 +17,6 @@ export interface AppTopBarProps {
   showBack?: boolean;
   onBack?: () => void;
   showAvatar?: boolean;
-}
-
-function getUserInitials(name?: string | null, email?: string | null): string {
-  const words = (name ?? "").trim().split(/\s+/).filter(Boolean);
-  if (words.length > 0) {
-    const first = words[0][0] ?? "";
-    const last = words.length > 1 ? (words[words.length - 1][0] ?? "") : "";
-    return `${first}${last}`.toUpperCase();
-  }
-  const fromEmail = (email ?? "").trim()[0];
-  return fromEmail ? fromEmail.toUpperCase() : "?";
 }
 
 export function AppTopBar({
@@ -38,6 +28,12 @@ export function AppTopBar({
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { user } = useAuth();
   const { totalXp, currentLevel, currentStreak, isLoading } = useGamification();
+  const [hasImageError, setHasImageError] = useState(false);
+
+  useEffect(() => {
+    setHasImageError(false);
+  }, [user?.image]);
+  const initials = getUserInitials(user?.name, user?.email);
 
   const levelStartXp = (currentLevel - 1) * XP_PER_LEVEL;
   const nextLevelXp = currentLevel * XP_PER_LEVEL;
@@ -108,9 +104,17 @@ export function AppTopBar({
               onPress={() => navigation.navigate("Home", { tab: "profile" })}
               style={({ pressed }) => [styles.avatar, pressed && styles.pressed]}
             >
-              <Text style={styles.avatarText}>
-                {getUserInitials(user?.name, user?.email)}
-              </Text>
+              {user?.image && !hasImageError ? (
+                <Image
+                  source={{ uri: user.image }}
+                  style={styles.avatarImage}
+                  onError={() => setHasImageError(true)}
+                />
+              ) : initials ? (
+                <Text style={styles.avatarText}>{initials}</Text>
+              ) : (
+                <Feather name="user" size={16} color={colors.textOnPrimary} />
+              )}
             </Pressable>
           ) : null}
         </View>
@@ -202,6 +206,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     borderWidth: 2,
     borderColor: colors.surface,
+    overflow: "hidden",
+  },
+  avatarImage: {
+    width: "100%",
+    height: "100%",
   },
   avatarText: {
     fontFamily: fonts.sans.bold,

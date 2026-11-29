@@ -10,11 +10,19 @@ import { TrailMapPage } from '@/pages/trail-map';
 import { CoursesScreen } from '@/pages/CoursesScreen';
 import { JobsScreen } from '@/pages/JobsScreen';
 import { ForumScreen } from '@/pages/ForumScreen';
+import { SupportPointsPage } from '@/pages/support-points';
 import { colors, fonts } from '@/shared/config/theme';
 import type { RootStackParamList } from './RootNavigator';
 import { EventsPage } from '@/pages/events/ui/EventsPage';
 
-export type MainTabType = 'trail' | 'courses' | 'jobs' | 'events' | 'forum' | 'profile';
+export type MainTabType =
+  | 'trail'
+  | 'courses'
+  | 'jobs'
+  | 'events'
+  | 'forum'
+  | 'profile'
+  | 'supportPoints';
 
 interface TabContextType {
   activeTab: MainTabType;
@@ -46,6 +54,8 @@ export function MainTabNavigator() {
   const route = useRoute<RouteProp<RootStackParamList, 'Home'>>();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList, 'Home'>>();
   const [activeTab, setActiveTab] = useState<MainTabType>(route.params?.tab || 'trail');
+  const [tabBeforeSupportPoints, setTabBeforeSupportPoints] =
+    useState<MainTabType>('trail');
   const [isQuickActionsVisible, setIsQuickActionsVisible] = useState(false);
   const insets = useSafeAreaInsets();
 
@@ -60,7 +70,8 @@ export function MainTabNavigator() {
     isQuickActionsVisible ||
     activeTab === 'events' ||
     activeTab === 'forum' ||
-    activeTab === 'profile';
+    activeTab === 'profile' ||
+    activeTab === 'supportPoints';
 
   return (
     <TabContext.Provider value={{ activeTab, setActiveTab }}>
@@ -84,6 +95,11 @@ export function MainTabNavigator() {
           </View>
           <View style={[styles.screenWrapper, activeTab === 'profile' ? styles.screenActive : styles.screenHidden]}>
             <HomePage />
+          </View>
+          <View style={[styles.screenWrapper, activeTab === 'supportPoints' ? styles.screenActive : styles.screenHidden]}>
+            <SupportPointsPage
+              onBack={() => setActiveTab(tabBeforeSupportPoints)}
+            />
           </View>
         </View>
 
@@ -142,15 +158,15 @@ export function MainTabNavigator() {
           animationType="fade"
           onRequestClose={() => setIsQuickActionsVisible(false)}
         >
-          <Pressable
-            style={styles.quickActionsOverlay}
-            onPress={() => setIsQuickActionsVisible(false)}
-            accessibilityRole="button"
-            accessibilityLabel="Fechar hub de ações"
-          >
+          <View style={styles.quickActionsOverlay}>
             <Pressable
+              style={styles.quickActionsBackdrop}
+              onPress={() => setIsQuickActionsVisible(false)}
+              accessibilityRole="button"
+              accessibilityLabel="Fechar hub de ações"
+            />
+            <View
               style={[styles.quickActionsSheet, { paddingBottom: Math.max(insets.bottom, 20) }]}
-              onPress={(event) => event.stopPropagation()}
             >
               <View style={styles.quickActionsHandle} />
               <Text style={styles.quickActionsTitle}>Hub de ações</Text>
@@ -159,16 +175,18 @@ export function MainTabNavigator() {
                 accessibilityRole="button"
                 onPress={() => {
                   setIsQuickActionsVisible(false);
-                  navigation.navigate('SupportPoints');
+                  setActiveTab('profile');
                 }}
               >
                 <View style={styles.quickActionIcon}>
-                  <Feather name="map-pin" size={22} color={colors.primary} />
+                  <Feather name="user" size={22} color={colors.primary} />
                 </View>
                 <View style={styles.quickActionTexts}>
-                  <Text style={styles.quickActionTitle}>Pontos de Apoio na RMR</Text>
+                  <Text style={[styles.quickActionTitle, styles.quickActionProfileTitle]}>
+                    Perfil
+                  </Text>
                   <Text style={styles.quickActionSubtitle}>
-                    Wi-Fi gratuito, computadores e locais de estudo próximos.
+                    Consulte seu progresso e configurações da conta.
                   </Text>
                 </View>
                 <Feather name="chevron-right" size={20} color={colors.textMuted} />
@@ -178,16 +196,19 @@ export function MainTabNavigator() {
                 accessibilityRole="button"
                 onPress={() => {
                   setIsQuickActionsVisible(false);
-                  navigation.navigate('Courses');
+                  if (activeTab !== 'supportPoints') {
+                    setTabBeforeSupportPoints(activeTab);
+                  }
+                  setActiveTab('supportPoints');
                 }}
               >
                 <View style={styles.quickActionIcon}>
-                  <Feather name="book-open" size={22} color={colors.primary} />
+                  <Feather name="map-pin" size={22} color={colors.primary} />
                 </View>
                 <View style={styles.quickActionTexts}>
-                  <Text style={styles.quickActionTitle}>Meus cursos</Text>
+                  <Text style={styles.quickActionTitle}>Pontos de Apoio na RMR</Text>
                   <Text style={styles.quickActionSubtitle}>
-                    Veja seus cursos, favoritos e avaliações.
+                    Wi-Fi gratuito, computadores e locais de estudo próximos.
                   </Text>
                 </View>
                 <Feather name="chevron-right" size={20} color={colors.textMuted} />
@@ -216,25 +237,6 @@ export function MainTabNavigator() {
                 accessibilityRole="button"
                 onPress={() => {
                   setIsQuickActionsVisible(false);
-                  setActiveTab('profile');
-                }}
-              >
-                <View style={styles.quickActionIcon}>
-                  <Feather name="user" size={22} color={colors.primary} />
-                </View>
-                <View style={styles.quickActionTexts}>
-                  <Text style={styles.quickActionTitle}>Perfil</Text>
-                  <Text style={styles.quickActionSubtitle}>
-                    Consulte seu progresso e configurações da conta.
-                  </Text>
-                </View>
-                <Feather name="chevron-right" size={20} color={colors.textMuted} />
-              </Pressable>
-              <Pressable
-                style={[styles.quickAction, styles.quickActionSpaced]}
-                accessibilityRole="button"
-                onPress={() => {
-                  setIsQuickActionsVisible(false);
                   setActiveTab('events');
                 }}
               >
@@ -249,8 +251,8 @@ export function MainTabNavigator() {
                 </View>
                 <Feather name="chevron-right" size={20} color={colors.textMuted} />
               </Pressable>
-            </Pressable>
-          </Pressable>
+            </View>
+          </View>
         </Modal>
       </View>
     </TabContext.Provider>
@@ -299,6 +301,13 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-end',
     backgroundColor: 'rgba(3, 22, 52, 0.45)',
+  },
+  quickActionsBackdrop: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
   },
   quickActionsSheet: {
     backgroundColor: colors.surface,
@@ -349,6 +358,9 @@ const styles = StyleSheet.create({
     color: colors.dark,
     fontSize: 15,
     fontFamily: fonts.sans.bold,
+  },
+  quickActionProfileTitle: {
+    letterSpacing: 0.2,
   },
   quickActionSubtitle: {
     color: colors.textMuted,

@@ -1,5 +1,5 @@
-import React, { useCallback, useState } from 'react';
-import { Pressable, View, Text, StyleSheet, ScrollView } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Image, Pressable, View, Text, StyleSheet, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { useAuth } from '@/entities/session';
@@ -12,17 +12,7 @@ import { fetchQuizDiagnosis } from '@/shared/api/quizApi';
 import { colors, fonts, radius, shadow, spacing } from '@/shared/config/theme';
 import { AppTopBar } from '@/shared/ui/AppTopBar';
 import { RestartTrailModal } from './RestartTrailModal';
-
-function getUserInitials(name?: string | null, email?: string | null): string {
-  const words = (name ?? '').trim().split(/\s+/).filter(Boolean);
-  if (words.length > 0) {
-    const first = words[0][0] ?? '';
-    const last = words.length > 1 ? words[words.length - 1][0] ?? '' : '';
-    return `${first}${last}`.toUpperCase();
-  }
-  const fromEmail = (email ?? '').trim()[0];
-  return fromEmail ? fromEmail.toUpperCase() : '?';
-}
+import { getUserInitials } from '@/shared/lib/userInitials';
 
 export function HomePage() {
   const { user, token, logout } = useAuth();
@@ -32,6 +22,11 @@ export function HomePage() {
   const [isRestartTrailModalVisible, setIsRestartTrailModalVisible] = useState(false);
   const [isLogoutModalVisible, setIsLogoutModalVisible] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [hasImageError, setHasImageError] = useState(false);
+
+  useEffect(() => {
+    setHasImageError(false);
+  }, [user?.image]);
 
   // Atualiza XP/ofensiva e área atual sempre que o Perfil volta ao foco
   useFocusEffect(
@@ -73,7 +68,7 @@ export function HomePage() {
   };
 
   const displayName = user?.name?.trim() || 'Estudante ConnectaDev';
-  const initials = getUserInitials(user?.name, user?.email);
+  const initials = getUserInitials(user?.name || displayName, user?.email);
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
@@ -85,7 +80,17 @@ export function HomePage() {
       >
         <View style={styles.profileCard}>
           <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{initials}</Text>
+            {user?.image && !hasImageError ? (
+              <Image
+                source={{ uri: user.image }}
+                style={styles.avatarImage}
+                onError={() => setHasImageError(true)}
+              />
+            ) : initials ? (
+              <Text style={styles.avatarText}>{initials}</Text>
+            ) : (
+              <Feather name="user" size={24} color={colors.textOnPrimary} />
+            )}
           </View>
           <View style={styles.profileInfo}>
             <Text style={styles.profileName} numberOfLines={1}>
@@ -212,6 +217,11 @@ const styles = StyleSheet.create({
     borderColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
   },
   avatarText: {
     fontFamily: fonts.sans.bold,
