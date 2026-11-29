@@ -4,6 +4,7 @@ import { tokenStorage } from '@/shared/lib/storage/tokenStorage';
 import { getCurrentSessionUser, loginRequest, registerRequest, logoutRequest, recoveryPasswordRequest, resetPasswordRequest } from '@/features/auth/api/authService';
 import { registerSessionExpiredCallback } from '@/shared/api/apiClient';
 import { configureAuthToken } from '@/shared/lib/authSession';
+import { userStorage } from '@/shared/lib/storage/userStorage';
 
 interface AuthContextData {
   user: User | null;
@@ -36,8 +37,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
         if (storedToken) {
           setToken(storedToken);
           configureAuthToken(storedToken);
-          const storedUser = await getCurrentSessionUser();
-          setUser(storedUser);
+          const cachedUser = await userStorage.getUser();
+          if (cachedUser) setUser(cachedUser);
+
+          const sessionUser = await getCurrentSessionUser();
+          if (sessionUser) {
+            setUser(sessionUser);
+            await userStorage.setUser(sessionUser);
+          }
         }
       } catch {
         // Falha ao recuperar token
@@ -55,6 +62,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       configureAuthToken(null);
       setToken(null);
       setUser(null);
+      void userStorage.clearUser();
     });
 
     return () => {
@@ -71,6 +79,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     if (response.refreshToken) {
       await tokenStorage.setRefreshToken(response.refreshToken);
     }
+    await userStorage.setUser(response.user);
     setToken(activeToken);
     setUser(response.user);
   };
@@ -88,6 +97,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       // Falha de rede ou backend não deve impedir a limpeza local
     } finally {
       await tokenStorage.clearTokens();
+      await userStorage.clearUser();
       configureAuthToken(null);
       setToken(null);
       setUser(null);
