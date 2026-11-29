@@ -1,0 +1,17 @@
+.git
+.github
+.vscode
+.idea
+.DS_Store
+
+# Não enviar o app mobile, docs ou testes no contexto do backend
+frontend
+docs
+backend/test
+backend/dist
+
+# Dependências locais e segredos nunca devem entrar na imagem
+**/node_modules
+**/.env
+**/.env.*
+*.log
