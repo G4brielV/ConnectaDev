@@ -8,6 +8,7 @@ export interface CourseRecommendation {
   level: string;
   external_url: string;
   tags: string[];
+  isBookmarked?: boolean;
   userRating: {
     rating: number;
     comment: string | null;
@@ -18,6 +19,10 @@ export interface CourseRecommendation {
 export interface CourseRecommendationsResponse {
   hasDiagnosis: boolean;
   areaPrincipal: string;
+  courses: CourseRecommendation[];
+}
+
+export interface BookmarkedCoursesResponse {
   courses: CourseRecommendation[];
 }
 
@@ -42,6 +47,27 @@ export async function fetchCourseRecommendations(
   return (await response.json()) as CourseRecommendationsResponse;
 }
 
+export async function fetchBookmarkedCourses(
+  token: string,
+): Promise<BookmarkedCoursesResponse> {
+  const response = await fetch(`${API_URL}/api/courses/bookmarks`, {
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      response.status === 401
+        ? "Sua sessão não é válida. Faça login para continuar."
+        : "Não foi possível carregar seus cursos favoritos.",
+    );
+  }
+
+  return (await response.json()) as BookmarkedCoursesResponse;
+}
+
 export async function bookmarkCourse(
   token: string,
   courseId: string,
@@ -56,6 +82,23 @@ export async function bookmarkCourse(
 
   if (!response.ok) {
     throw new Error("Não foi possível salvar o curso nos seus favoritos.");
+  }
+}
+
+export async function unbookmarkCourse(
+  token: string,
+  courseId: string,
+): Promise<void> {
+  const response = await fetch(`${API_URL}/api/courses/${courseId}/bookmark`, {
+    method: "DELETE",
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error("Não foi possível remover o curso dos seus favoritos.");
   }
 }
 

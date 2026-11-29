@@ -12,6 +12,8 @@ interface CourseCardProps {
   featured: boolean;
   /** Área principal do quiz, subtítulo do card em destaque. */
   areaLabel: string;
+  /** Selo exibido sobre a capa da imagem ('match' nos recomendados, 'saved' nos favoritos). */
+  badgeVariant?: 'match' | 'saved';
   saved: boolean;
   saving: boolean;
   ratingDisabled: boolean;
@@ -26,6 +28,7 @@ export function CourseCard({
   course,
   featured,
   areaLabel,
+  badgeVariant = 'match',
   saved,
   saving,
   ratingDisabled,
@@ -42,7 +45,7 @@ export function CourseCard({
         {featured ? (
           <FeaturedHeader course={course} areaLabel={areaLabel} onOpen={onOpen} />
         ) : (
-          <ImageHeader course={course} onOpen={onOpen} />
+          <ImageHeader course={course} badgeVariant={badgeVariant} onOpen={onOpen} />
         )}
 
         <View style={styles.body}>
@@ -66,7 +69,11 @@ export function CourseCard({
               disabled={saving}
               style={styles.saveButton}
               accessibilityRole="button"
-              accessibilityLabel={saved ? `Curso ${course.title} salvo` : `Salvar curso ${course.title}`}
+              accessibilityLabel={
+                saved
+                  ? `Remover curso ${course.title} dos favoritos`
+                  : `Salvar curso ${course.title} nos favoritos`
+              }
               accessibilityState={{ selected: saved, disabled: saving }}
               hitSlop={8}
             >
@@ -193,7 +200,11 @@ function FeaturedHeader({ course, areaLabel, onOpen }: HeaderProps & { areaLabel
   );
 }
 
-function ImageHeader({ course, onOpen }: HeaderProps) {
+function ImageHeader({
+  course,
+  badgeVariant,
+  onOpen,
+}: HeaderProps & { badgeVariant: 'match' | 'saved' }) {
   const gradientId = `course-fade-${course.id}`;
   const category = courseCategory(course.tags);
 
@@ -222,10 +233,17 @@ function ImageHeader({ course, onOpen }: HeaderProps) {
       </Svg>
 
       <View style={styles.imageTopRow}>
-        <View style={styles.matchSolid}>
-          <Feather name="check" size={12} color={colors.textOnPrimary} />
-          <Text style={styles.matchSolidText}>MATCH</Text>
-        </View>
+        {badgeVariant === 'saved' ? (
+          <View style={styles.savedSolid}>
+            <MaterialCommunityIcons name="bookmark" size={12} color={colors.textOnPrimary} />
+            <Text style={styles.matchSolidText}>FAVORITO</Text>
+          </View>
+        ) : (
+          <View style={styles.matchSolid}>
+            <Feather name="check" size={12} color={colors.textOnPrimary} />
+            <Text style={styles.matchSolidText}>MATCH</Text>
+          </View>
+        )}
         <View style={styles.providerPill}>
           <Text style={styles.providerText} numberOfLines={1}>
             {course.provider}
@@ -316,6 +334,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     backgroundColor: '#10B981',
+    borderRadius: radius.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  savedSolid: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: colors.primary,
     borderRadius: radius.pill,
     paddingHorizontal: 10,
     paddingVertical: 4,

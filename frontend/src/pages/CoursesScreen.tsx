@@ -1,9 +1,10 @@
-﻿import { useCallback, useEffect, useState } from "react";
+﻿import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
   Linking,
   Pressable,
+  RefreshControl,
   StyleSheet,
   Text,
   View,
@@ -11,11 +12,13 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { Feather } from "@expo/vector-icons";
+import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import {
   bookmarkCourse,
+  fetchBookmarkedCourses,
   fetchCourseRecommendations,
   rateCourse,
+  unbookmarkCourse,
   updateCourseRating,
   CourseRecommendation,
 } from "../shared/api/coursesApi";
@@ -25,35 +28,97 @@ import { Toast } from "../shared/ui/Toast";
 import { CourseRatingModal } from "../features/courses/ui/CourseRatingModal";
 import { CourseCard } from "../features/courses/ui/CourseCard";
 import { userInitials } from "../features/courses/lib/courseCardView";
+import {
+  applyBookmarkChange,
+  applyRatingChange,
+  buildSavedCourseIds,
+} from "../features/courses/lib/courseBookmarks";
 import { useGamification } from "../entities/gamification";
 import { XpProgressBar } from "../shared/ui/XpProgressBar/XpProgressBar";
 import { colors, fonts, radius, shadow, chunky } from "../shared/config/theme";
+
+type CourseFilterTab = "recommended" | "favorites";
 
 function CoursesScreenContent() {
   const { token, user } = useAuth();
   const { refresh } = useGamification();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList, "Courses">>();
+  const [activeTab, setActiveTab] = useState<CourseFilterTab>("recommended");
   const [courses, setCourses] = useState<CourseRecommendation[]>([]);
+  const [bookmarkedCourses, setBookmarkedCourses] = useState<CourseRecommendation[]>([]);
   const [areaPrincipal, setAreaPrincipal] = useState("");
   const [hasDiagnosis, setHasDiagnosis] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [savedCourseIds, setSavedCourseIds] = useState<Set<string>>(
     () => new Set(),
   );
   const [toastVisible, setToastVisible] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
+  const [toastType, setToastType] = useState<"success" | "error">("success");
   const [savingCourseId, setSavingCourseId] = useState<string | null>(null);
   const [ratingCourse, setRatingCourse] = useState<CourseRecommendation | null>(null);
   const [isRating, setIsRating] = useState(false);
+  const hasLoadedRef = useRef(false);
   const loadErrorMessage =
     "Não foi possível carregar suas recomendações no momento";
+
+  function showToast(message: string, type: "success" | "error"): void {
+    setToastMessage(message);
+    setToastType(type);
+    setToastVisible(true);
+  }
+
+  const loadCourses = useCallback(
+    async (mode: "initial" | "refresh" | "silent" = "initial"): Promise<void> => {
+      if (!token) {
+        setIsLoading(false);
+        return;
+      }
+
+      if (mode === "initial") setIsLoading(true);
+      if (mode === "refresh") setIsRefreshing(true);
+      if (mode !== "silent") setErrorMessage(null);
+
+      try {
+        const [recommendationsResponse, bookmarksResponse] = await Promise.all([
+          fetchCourseRecommendations(token),
+          fetchBookmarkedCourses(token),
+        ]);
+        setHasDiagnosis(recommendationsResponse.hasDiagnosis);
+        setAreaPrincipal(recommendationsResponse.areaPrincipal);
+        setCourses(recommendationsResponse.courses);
+        setBookmarkedCourses(bookmarksResponse.courses);
+        setSavedCourseIds(
+          buildSavedCourseIds(
+            recommendationsResponse.courses,
+            bookmarksResponse.courses,
+          ),
+        );
+        hasLoadedRef.current = true;
+      } catch {
+        if (mode !== "silent") {
+          setErrorMessage(loadErrorMessage);
+        }
+      } finally {
+        setIsLoading(false);
+        setIsRefreshing(false);
+      }
+    },
+    [token],
+  );
+
+  useEffect(() => {
+    hasLoadedRef.current = false;
+  }, [token]);
 
   useFocusEffect(
     useCallback(() => {
       void refresh();
-    }, [refresh]),
+      void loadCourses(hasLoadedRef.current ? "silent" : "initial");
+    }, [loadCourses, refresh]),
   );
 
   async function openCourse(externalUrl: string): Promise<void> {
@@ -64,22 +129,43 @@ function CoursesScreenContent() {
     }
   }
 
-  async function saveCourse(courseId: string): Promise<void> {
-    if (!token || savedCourseIds.has(courseId) || savingCourseId) return;
+  async function toggleBookmark(course: CourseRecommendation): Promise<void> {
+    if (!token || savingCourseId) return;
 
-    setSavingCourseId(courseId);
+    const currentlySaved = savedCourseIds.has(course.id);
+    setSavingCourseId(course.id);
     try {
-      await bookmarkCourse(token, courseId);
-      setSavedCourseIds((current) => new Set(current).add(courseId));
-      setToastMessage("Curso salvo nos seus favoritos!");
-      setToastVisible(true);
+      if (currentlySaved) {
+        await unbookmarkCourse(token, course.id);
+      } else {
+        await bookmarkCourse(token, course.id);
+      }
+
+      const nextSaved = !currentlySaved;
+      const updated = applyBookmarkChange(
+        courses,
+        bookmarkedCourses,
+        course,
+        nextSaved,
+      );
+      setCourses(updated.recommended);
+      setBookmarkedCourses(updated.bookmarked);
+      setSavedCourseIds(updated.savedIds);
+      showToast(
+        nextSaved
+          ? "Curso salvo nos seus favoritos!"
+          : "Curso removido dos seus favoritos.",
+        "success",
+      );
     } catch (error: unknown) {
-      setToastMessage(
+      showToast(
         error instanceof Error
           ? error.message
-          : "Não foi possível salvar o curso nos seus favoritos.",
+          : currentlySaved
+            ? "Não foi possível remover o curso dos seus favoritos."
+            : "Não foi possível salvar o curso nos seus favoritos.",
+        "error",
       );
-      setToastVisible(true);
     } finally {
       setSavingCourseId(null);
     }
@@ -101,55 +187,31 @@ function CoursesScreenContent() {
         comment,
         matchedProfile,
       });
-      setCourses((current) =>
-        current.map((course) =>
-          course.id === ratingCourse.id ? { ...course, userRating: savedRating } : course,
-        ),
+      setCourses((current) => applyRatingChange(current, ratingCourse.id, savedRating));
+      setBookmarkedCourses((current) =>
+        applyRatingChange(current, ratingCourse.id, savedRating),
       );
       setRatingCourse(null);
-      setToastMessage(
+      showToast(
         isEditing
           ? "Sua avaliação foi atualizada com sucesso!"
           : "Obrigado pelo seu feedback! Ele ajuda a calibrar suas recomendações",
+        "success",
       );
-      setToastVisible(true);
-    } catch (error: unknown) {
-      setToastMessage(
+    } catch {
+      showToast(
         "Não foi possível registrar sua avaliação agora. Verifique sua conexão e tente novamente",
+        "error",
       );
-      setToastVisible(true);
     } finally {
       setIsRating(false);
     }
   }
 
-  const loadRecommendations = useCallback(async (): Promise<void> => {
-    if (!token) {
-      setIsLoading(false);
-      return;
-    }
-
-    setIsLoading(true);
-    setErrorMessage(null);
-
-    try {
-      const response = await fetchCourseRecommendations(token);
-      setHasDiagnosis(response.hasDiagnosis);
-      setAreaPrincipal(response.areaPrincipal);
-      setCourses(response.courses);
-    } catch {
-      setErrorMessage(loadErrorMessage);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [token]);
-
-  useEffect(() => {
-    void loadRecommendations();
-  }, [loadRecommendations]);
-
   // Pela aba não há para onde voltar; pelo "Meus cursos" do Perfil, há.
   const canGoBack = navigation.canGoBack();
+  const isFavoritesTab = activeTab === "favorites";
+  const displayedCourses = isFavoritesTab ? bookmarkedCourses : courses;
 
   if (isLoading) {
     return (
@@ -167,7 +229,7 @@ function CoursesScreenContent() {
         <Pressable
           accessibilityRole="button"
           onPress={() => {
-            void loadRecommendations();
+            void loadCourses("initial");
           }}
           style={({ pressed }) => [styles.primaryButton, pressed && styles.primaryButtonPressed]}
         >
@@ -187,7 +249,7 @@ function CoursesScreenContent() {
     );
   }
 
-  if (!hasDiagnosis) {
+  if (!hasDiagnosis && bookmarkedCourses.length === 0) {
     return (
       <View style={styles.centered}>
         <View style={styles.emptyStateCard}>
@@ -219,13 +281,29 @@ function CoursesScreenContent() {
     );
   }
 
+  const subtitleText = isFavoritesTab
+    ? bookmarkedCourses.length > 0
+      ? `${bookmarkedCourses.length} curso${bookmarkedCourses.length === 1 ? "" : "s"} salvo${bookmarkedCourses.length === 1 ? "" : "s"} nos seus favoritos`
+      : "Salve cursos para acessar rapidamente quando quiser"
+    : `${courses.length} curso${courses.length === 1 ? "" : "s"} selecionado${courses.length === 1 ? "" : "s"} para ${areaPrincipal || "suas preferências"}`;
+
   return (
     <View style={styles.container}>
       <FlatList
-        data={courses}
+        data={displayedCourses}
         keyExtractor={(course) => course.id}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={() => {
+              void loadCourses("refresh");
+            }}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
+          />
+        }
         ListHeaderComponent={
           <View style={styles.listHeader}>
             <XpProgressBar />
@@ -261,21 +339,81 @@ function CoursesScreenContent() {
             </View>
 
             <View style={styles.titleSection}>
-              <View style={styles.sectionPill}>
-                <Text style={styles.sectionPillText}>Recomendados para Você</Text>
+              <View style={styles.filterTabs} accessibilityRole="tablist">
+                <Pressable
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: !isFavoritesTab }}
+                  onPress={() => setActiveTab("recommended")}
+                  style={[
+                    styles.filterTab,
+                    !isFavoritesTab ? styles.filterTabActive : styles.filterTabInactive,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.filterTabText,
+                      !isFavoritesTab ? styles.filterTabTextActive : styles.filterTabTextInactive,
+                    ]}
+                  >
+                    Recomendados
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: isFavoritesTab }}
+                  onPress={() => setActiveTab("favorites")}
+                  style={[
+                    styles.filterTab,
+                    isFavoritesTab ? styles.filterTabActive : styles.filterTabInactive,
+                  ]}
+                >
+                  <MaterialCommunityIcons
+                    name={isFavoritesTab ? "bookmark" : "bookmark-outline"}
+                    size={15}
+                    color={isFavoritesTab ? colors.textOnPrimary : colors.secondary}
+                  />
+                  <Text
+                    style={[
+                      styles.filterTabText,
+                      isFavoritesTab ? styles.filterTabTextActive : styles.filterTabTextInactive,
+                    ]}
+                  >
+                    Favoritos
+                  </Text>
+                  {bookmarkedCourses.length > 0 ? (
+                    <View
+                      style={[
+                        styles.filterCountBadge,
+                        isFavoritesTab
+                          ? styles.filterCountBadgeActive
+                          : styles.filterCountBadgeInactive,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.filterCountText,
+                          isFavoritesTab
+                            ? styles.filterCountTextActive
+                            : styles.filterCountTextInactive,
+                        ]}
+                      >
+                        {bookmarkedCourses.length}
+                      </Text>
+                    </View>
+                  ) : null}
+                </Pressable>
               </View>
-              <Text style={styles.subtitle}>
-                {courses.length} curso{courses.length === 1 ? "" : "s"} selecionado
-                {courses.length === 1 ? "" : "s"} para {areaPrincipal || "suas preferências"}
-              </Text>
+              <Text style={styles.subtitle}>{subtitleText}</Text>
             </View>
           </View>
         }
         renderItem={({ item, index }) => (
           <CourseCard
             course={item}
-            featured={index === 0}
+            featured={!isFavoritesTab && index === 0}
             areaLabel={areaPrincipal}
+            badgeVariant={isFavoritesTab ? "saved" : "match"}
             saved={savedCourseIds.has(item.id)}
             saving={savingCourseId === item.id}
             ratingDisabled={isRating}
@@ -292,25 +430,64 @@ function CoursesScreenContent() {
               if (!isRating) setRatingCourse(item);
             }}
             onSave={() => {
-              void saveCourse(item.id);
+              void toggleBookmark(item);
             }}
           />
         )}
         ListEmptyComponent={
-          <Text style={styles.empty}>Nenhum curso recomendado disponível.</Text>
+          isFavoritesTab ? (
+            <View style={styles.emptyStateCard}>
+              <View style={styles.emptyStateIcon}>
+                <MaterialCommunityIcons
+                  name="bookmark-outline"
+                  size={26}
+                  color={colors.primary}
+                />
+              </View>
+              <Text style={styles.emptyStateTitle}>Nenhum curso favoritado ainda</Text>
+              <Text style={styles.emptyStateDescription}>
+                Toque no ícone de marcador em qualquer curso para salvá-lo aqui e acessar
+                quando quiser.
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setActiveTab("recommended")}
+                style={({ pressed }) => [
+                  styles.primaryButton,
+                  pressed && styles.primaryButtonPressed,
+                ]}
+              >
+                <Text style={styles.primaryButtonText}>Explorar Recomendados</Text>
+              </Pressable>
+            </View>
+          ) : !hasDiagnosis ? (
+            <View style={styles.emptyStateCard}>
+              <View style={styles.emptyStateIcon}>
+                <Feather name="compass" size={26} color={colors.primary} />
+              </View>
+              <Text style={styles.emptyStateTitle}>
+                Descubra seu perfil na tecnologia para receber indicações personalizadas
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => navigation.navigate("Quiz")}
+                style={({ pressed }) => [
+                  styles.primaryButton,
+                  pressed && styles.primaryButtonPressed,
+                ]}
+              >
+                <Text style={styles.primaryButtonText}>Fazer Teste Vocacional</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <Text style={styles.empty}>Nenhum curso recomendado disponível.</Text>
+          )
         }
       />
       <Toast
         visible={toastVisible}
         message={toastMessage}
-        type={
-          toastMessage === "Curso salvo nos seus favoritos!" ||
-          toastMessage === "Sua avaliação foi atualizada com sucesso!" ||
-          toastMessage ===
-            "Obrigado pelo seu feedback! Ele ajuda a calibrar suas recomendações"
-            ? "success"
-            : "error"
-        }
+        type={toastType}
         onDismiss={() => setToastVisible(false)}
       />
       <CourseRatingModal
@@ -340,8 +517,7 @@ export function CoursesScreen() {
   );
 }
 
-// Layout da tela "Cursos Recomendados - ConnectaDev" do Stitch (sem as abas
-// "Em andamento" e "Concluídos", que ainda não têm dados).
+// Layout da tela "Cursos Recomendados - ConnectaDev" com abas de Recomendados e Favoritos.
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.canvas },
   container: { flex: 1, backgroundColor: colors.canvas },
@@ -402,14 +578,61 @@ const styles = StyleSheet.create({
     borderColor: colors.surface,
   },
   titleSection: { gap: 8 },
-  sectionPill: {
-    alignSelf: "flex-start",
-    backgroundColor: colors.primary,
+  filterTabs: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  filterTab: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
     borderRadius: radius.pill,
     paddingHorizontal: 16,
     paddingVertical: 8,
   },
-  sectionPillText: { fontFamily: fonts.sans.bold, fontSize: 12, color: colors.textOnPrimary },
+  filterTabActive: {
+    backgroundColor: colors.primary,
+  },
+  filterTabInactive: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.light,
+  },
+  filterTabText: {
+    fontFamily: fonts.sans.bold,
+    fontSize: 12,
+  },
+  filterTabTextActive: {
+    color: colors.textOnPrimary,
+  },
+  filterTabTextInactive: {
+    color: colors.secondary,
+  },
+  filterCountBadge: {
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    paddingHorizontal: 5,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  filterCountBadgeActive: {
+    backgroundColor: "rgba(255, 255, 255, 0.22)",
+  },
+  filterCountBadgeInactive: {
+    backgroundColor: colors.creamSoft,
+  },
+  filterCountText: {
+    fontFamily: fonts.mono.medium,
+    fontSize: 10,
+  },
+  filterCountTextActive: {
+    color: colors.textOnPrimary,
+  },
+  filterCountTextInactive: {
+    color: colors.secondary,
+  },
   subtitle: { fontFamily: fonts.sans.regular, fontSize: 13, color: colors.textMuted },
   empty: {
     fontFamily: fonts.sans.regular,
@@ -449,6 +672,13 @@ const styles = StyleSheet.create({
     fontSize: 17,
     lineHeight: 24,
     color: colors.secondary,
+    textAlign: "center",
+  },
+  emptyStateDescription: {
+    fontFamily: fonts.sans.regular,
+    fontSize: 13,
+    lineHeight: 20,
+    color: colors.textMuted,
     textAlign: "center",
   },
   primaryButton: {
