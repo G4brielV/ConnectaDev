@@ -19,5 +19,5 @@ test("as iniciais do avatar vêm do nome e, sem ele, do e-mail", () => {
   assert.equal(userInitials("Thalyson Kauan Araújo", "t@x.com"), "TA");
   assert.equal(userInitials("maria", null), "M");
   assert.equal(userInitials("  ", "joao@x.com"), "J");
-  assert.equal(userInitials(undefined, undefined), "?");
+  assert.equal(userInitials(undefined, undefined), null);
 });
