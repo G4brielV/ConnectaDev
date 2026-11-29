@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
-  Linking,
   Pressable,
+  RefreshControl,
   StyleSheet,
   Text,
   View,
@@ -11,6 +11,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { Feather } from "@expo/vector-icons";
 import { useAuth } from "../entities/session";
 import type { RootStackParamList } from "../app/navigation/RootNavigator";
 import {
@@ -19,15 +20,22 @@ import {
   JobRecommendation,
 } from "../shared/api/jobsApi";
 import { AppTopBar } from "../shared/ui/AppTopBar";
+import { Button } from "../shared/ui/Button/Button";
 import { colors, fonts, radius, shadow } from "../shared/config/theme";
-import {
-  subscribeToJobRecommendationsInvalidation,
-} from "../shared/api/jobRecommendationsCache";
+import { subscribeToJobRecommendationsInvalidation } from "../shared/api/jobRecommendationsCache";
+import { JobCard } from "../features/jobs/ui/JobCard";
+import { getMatchPercentage } from "../features/jobs/lib/jobCardView";
 
-const CONTRACT_FILTERS: Array<"Todas" | JobContractType> = [
-  "Todas",
-  "Júnior",
-  "Estágio",
+type JobFilterId = "Todas" | JobContractType;
+
+const FILTER_OPTIONS: {
+  id: JobFilterId;
+  label: string;
+  icon: keyof typeof Feather.glyphMap;
+}[] = [
+  { id: "Todas", label: "Todas", icon: "grid" },
+  { id: "Júnior", label: "Júnior", icon: "code" },
+  { id: "Estágio", label: "Estágio", icon: "book-open" },
 ];
 
 export function JobsScreen() {
@@ -37,50 +45,62 @@ export function JobsScreen() {
   const [jobs, setJobs] = useState<JobRecommendation[]>([]);
   const [areaPrincipal, setAreaPrincipal] = useState("");
   const [hasDiagnosis, setHasDiagnosis] = useState(false);
-  const [selectedFilter, setSelectedFilter] = useState<"Todas" | JobContractType>("Todas");
+  const [selectedFilter, setSelectedFilter] = useState<JobFilterId>("Todas");
   const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const loadJobs = useCallback(async (): Promise<void> => {
-    if (!token) {
-      setIsLoading(false);
-      return;
-    }
+  const loadJobs = useCallback(
+    async (mode: "initial" | "refresh" = "initial"): Promise<void> => {
+      if (!token) {
+        setIsLoading(false);
+        return;
+      }
 
-    setIsLoading(true);
-    setErrorMessage(null);
-    try {
-      const response = await fetchJobRecommendations(token);
-      setJobs(response.jobs);
-      setAreaPrincipal(response.areaPrincipal);
-      setHasDiagnosis(response.hasDiagnosis);
-    } catch (error: unknown) {
-      setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : "Não foi possível carregar as vagas recomendadas.",
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  }, [token]);
+      if (mode === "refresh") setIsRefreshing(true);
+      else setIsLoading(true);
+      setErrorMessage(null);
+
+      try {
+        const response = await fetchJobRecommendations(token);
+        setJobs(response.jobs);
+        setAreaPrincipal(response.areaPrincipal);
+        setHasDiagnosis(response.hasDiagnosis);
+      } catch (error: unknown) {
+        setErrorMessage(
+          error instanceof Error
+            ? error.message
+            : "Não foi possível carregar as vagas recomendadas.",
+        );
+      } finally {
+        setIsLoading(false);
+        setIsRefreshing(false);
+      }
+    },
+    [token],
+  );
 
   useEffect(() => {
-    void loadJobs();
+    void loadJobs("initial");
   }, [loadJobs]);
 
   useEffect(() => {
     return subscribeToJobRecommendationsInvalidation(() => {
-      void loadJobs();
+      void loadJobs("initial");
     });
   }, [loadJobs]);
 
   const filteredJobs = useMemo(
     () =>
-      [...(selectedFilter === "Todas"
-        ? jobs
-        : jobs.filter((job) => job.contractType === selectedFilter))]
-        .sort((left, right) => getMatchPercentage(right) - getMatchPercentage(left)),
+      [
+        ...(selectedFilter === "Todas"
+          ? jobs
+          : jobs.filter((job) => job.contractType === selectedFilter)),
+      ].sort(
+        (left, right) =>
+          getMatchPercentage(right.matchPercentage) -
+          getMatchPercentage(left.matchPercentage),
+      ),
     [jobs, selectedFilter],
   );
 
@@ -101,10 +121,16 @@ export function JobsScreen() {
       <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
         <AppTopBar title="Vagas" />
         <View style={styles.centered}>
+          <Feather name="alert-circle" size={40} color={colors.danger} />
+          <Text style={styles.errorTitle}>Não foi possível carregar</Text>
           <Text style={styles.errorText}>{errorMessage}</Text>
-          <Pressable accessibilityRole="button" onPress={() => void loadJobs()} style={styles.retryButton}>
-            <Text style={styles.retryButtonText}>Tentar Novamente</Text>
-          </Pressable>
+          <Button
+            title="Tentar Novamente"
+            size="sm"
+            fullWidth={false}
+            onPress={() => void loadJobs("initial")}
+            style={styles.retryButton}
+          />
         </View>
       </SafeAreaView>
     );
@@ -115,22 +141,24 @@ export function JobsScreen() {
       <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
         <AppTopBar title="Vagas" />
         <View style={styles.centered}>
-          <View style={styles.emptyCard}>
-            <Text style={styles.bannerBadge}>RECOMENDAÇÃO PERSONALIZADA</Text>
-            <Text style={styles.emptyTitle}>
+          <View style={styles.diagnosisCard}>
+            <View style={styles.diagnosisIcon}>
+              <Feather name="compass" size={26} color={colors.primary} />
+            </View>
+            <Text style={styles.diagnosisTitle}>
               Faça o teste vocacional para ver vagas alinhadas ao seu perfil.
             </Text>
-            <Text style={styles.emptyText}>
-              Sua trilha define as áreas e oportunidades exibidas aqui.
+            <Text style={styles.diagnosisText}>
+              Sua trilha define as áreas e oportunidades exibidas na Região Metropolitana do Recife.
             </Text>
-            <Pressable
-              accessibilityRole="button"
+            <Button
+              title="Fazer Teste Vocacional"
+              size="sm"
+              fullWidth={false}
               accessibilityLabel="Fazer teste vocacional"
               onPress={() => navigation.navigate("Quiz")}
               style={styles.retryButton}
-            >
-              <Text style={styles.retryButtonText}>Fazer Teste Vocacional</Text>
-            </Pressable>
+            />
           </View>
         </View>
       </SafeAreaView>
@@ -140,41 +168,88 @@ export function JobsScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
       <AppTopBar title="Vagas" />
+
+      {/* Barra de Filtros fixa no estilo de Pontos de Apoio */}
+      <View style={styles.filtersWrapper}>
+        <FlatList
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          data={FILTER_OPTIONS}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={styles.filtersContainer}
+          renderItem={({ item }) => {
+            const isActive = selectedFilter === item.id;
+            return (
+              <Pressable
+                style={[styles.filterChip, isActive && styles.filterChipActive]}
+                onPress={() => setSelectedFilter(item.id)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: isActive }}
+              >
+                <Feather
+                  name={item.icon}
+                  size={14}
+                  color={isActive ? colors.textOnPrimary : colors.textBody}
+                />
+                <Text
+                  style={[
+                    styles.filterChipText,
+                    isActive && styles.filterChipTextActive,
+                  ]}
+                >
+                  {item.label}
+                </Text>
+              </Pressable>
+            );
+          }}
+        />
+      </View>
+
       <FlatList
         data={filteredJobs}
         keyExtractor={(job) => job.id}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={() => void loadJobs("refresh")}
+            colors={[colors.primary]}
+            tintColor={colors.primary}
+          />
+        }
         ListHeaderComponent={
-          <View style={styles.header}>
-            <View style={styles.filterRow} accessibilityRole="tablist">
-              {CONTRACT_FILTERS.map((filter) => {
-                const isSelected = selectedFilter === filter;
-                return (
-                  <Pressable
-                    key={filter}
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: isSelected }}
-                    onPress={() => setSelectedFilter(filter)}
-                    style={[styles.filterChip, isSelected && styles.filterChipActive]}
-                  >
-                    <Text style={[styles.filterText, isSelected && styles.filterTextActive]}>
-                      {filter}
-                    </Text>
-                  </Pressable>
-                );
-              })}
+          <View style={styles.summaryRow}>
+            <View style={styles.summaryArea}>
+              <Feather name="compass" size={13} color={colors.primary} />
+              <Text style={styles.summaryAreaText} numberOfLines={1}>
+                {areaPrincipal || "Sua trilha"} • RMR
+              </Text>
             </View>
-            <Text style={styles.subtitle}>
-              Estágios, posições júnior e oportunidades de {areaPrincipal} na Região Metropolitana do Recife.
+            <Text style={styles.summaryCount}>
+              {filteredJobs.length} {filteredJobs.length === 1 ? "vaga" : "vagas"}
             </Text>
           </View>
         }
         renderItem={({ item }) => <JobCard job={item} />}
         ListEmptyComponent={
-          <View style={styles.emptyCard}>
-            <Text style={styles.emptyTitle}>Nenhuma vaga encontrada para este filtro.</Text>
-            <Text style={styles.emptyText}>Tente selecionar “Todas” ou volte mais tarde.</Text>
+          <View style={styles.emptyContainer}>
+            <Feather name="briefcase" size={40} color={colors.textMuted} />
+            <Text style={styles.emptyTitle}>Nenhuma vaga encontrada</Text>
+            <Text style={styles.emptyText}>
+              {selectedFilter === "Todas"
+                ? "Ainda não há oportunidades disponíveis para sua trilha no momento. Volte em breve."
+                : "Nenhuma vaga corresponde ao filtro selecionado. Tente selecionar outro filtro."}
+            </Text>
+            {selectedFilter !== "Todas" ? (
+              <Button
+                title="Ver todas as vagas"
+                size="sm"
+                fullWidth={false}
+                onPress={() => setSelectedFilter("Todas")}
+                style={styles.retryButton}
+              />
+            ) : null}
           </View>
         }
       />
@@ -182,93 +257,156 @@ export function JobsScreen() {
   );
 }
 
-function JobCard({ job }: { job: JobRecommendation }) {
-  const [linkError, setLinkError] = useState<string | null>(null);
-  const matchPercentage = getMatchPercentage(job);
-  const isHighlyCompatible = matchPercentage >= 80;
-
-  async function openJob(): Promise<void> {
-    setLinkError(null);
-
-    try {
-      const canOpen = await Linking.canOpenURL(job.link);
-      if (!canOpen) {
-        setLinkError("Não foi possível abrir o link desta vaga neste dispositivo.");
-        return;
-      }
-
-      await Linking.openURL(job.link);
-    } catch {
-      setLinkError("Não foi possível abrir o link desta vaga neste dispositivo.");
-    }
-  }
-
-  return (
-    <View style={styles.jobCard}>
-      <View style={styles.jobHeader}>
-        <Text style={styles.contractBadge}>{job.contractType}</Text>
-        <Text style={styles.areaBadge}>{job.category}</Text>
-      </View>
-      <View
-        accessibilityLabel={`${matchPercentage}% de Compatibilidade${isHighlyCompatible ? ", alta relevância" : ""}`}
-        style={[styles.matchBadge, isHighlyCompatible && styles.matchBadgeHighlighted]}
-      >
-        <Text style={[styles.matchBadgeText, isHighlyCompatible && styles.matchBadgeTextHighlighted]}>
-          {matchPercentage}% de Compatibilidade
-        </Text>
-      </View>
-      <Text style={styles.jobTitle}>{job.title}</Text>
-      <Text style={styles.jobCompany}>{job.company}</Text>
-      <Text style={styles.jobLocation}>{job.location}</Text>
-      {job.salary ? <Text style={styles.salary}>{job.salary}</Text> : null}
-      {linkError ? <Text style={styles.linkError}>{linkError}</Text> : null}
-      <Pressable accessibilityRole="button" accessibilityLabel={`Ver detalhes de ${job.title}`} onPress={() => void openJob()} style={styles.applyButton}>
-        <Text style={styles.applyButtonText}>Ver Detalhes da Vaga →</Text>
-      </Pressable>
-    </View>
-  );
-}
-
-function getMatchPercentage(job: Pick<JobRecommendation, "matchPercentage">): number {
-  if (!Number.isFinite(job.matchPercentage)) {
-    return 0;
-  }
-
-  return Math.min(100, Math.max(0, Math.round(job.matchPercentage)));
-}
-
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: colors.canvas },
-  listContent: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 40 },
-  centered: { alignItems: "center", flex: 1, justifyContent: "center", padding: 24 },
-  loadingText: { color: colors.textMuted, fontFamily: fonts.sans.regular, fontSize: 13, marginTop: 12 },
-  errorText: { color: colors.danger, fontFamily: fonts.sans.medium, fontSize: 15, textAlign: "center" },
-  retryButton: { backgroundColor: colors.primary, borderRadius: 12, marginTop: 20, paddingHorizontal: 20, paddingVertical: 13 },
-  retryButtonText: { color: colors.textOnPrimary, fontFamily: fonts.sans.bold },
-  emptyCard: { backgroundColor: colors.surface, borderColor: colors.light, borderRadius: radius.lg, borderWidth: 1, padding: 22, ...shadow.card },
-  bannerBadge: { alignSelf: "center", color: colors.primary, fontFamily: fonts.mono.medium, fontSize: 11, letterSpacing: 0.6, marginBottom: 10, textAlign: "center" },
-  emptyTitle: { color: colors.textPrimary, fontFamily: fonts.sans.bold, fontSize: 16, textAlign: "center" },
-  emptyText: { color: colors.textMuted, fontFamily: fonts.sans.regular, fontSize: 13, lineHeight: 20, marginTop: 8, textAlign: "center" },
-  header: { gap: 8, marginBottom: 16 },
-  subtitle: { color: colors.textMuted, fontFamily: fonts.sans.regular, fontSize: 13, lineHeight: 19 },
-  filterRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  filterChip: { backgroundColor: colors.surface, borderColor: colors.light, borderRadius: radius.pill, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 8 },
-  filterChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  filterText: { color: colors.secondary, fontFamily: fonts.sans.bold, fontSize: 12 },
-  filterTextActive: { color: colors.textOnPrimary, fontFamily: fonts.sans.bold },
-  jobCard: { backgroundColor: colors.surface, borderColor: colors.light, borderRadius: radius.lg, borderWidth: 1, marginBottom: 16, padding: 20, ...shadow.card },
-  jobHeader: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", marginBottom: 12 },
-  contractBadge: { backgroundColor: "#E0F2F1", borderRadius: 6, color: "#036564", fontSize: 11, fontWeight: "800", paddingHorizontal: 10, paddingVertical: 4, overflow: "hidden" },
-  areaBadge: { color: "#64748B", fontSize: 11, maxWidth: "55%", textAlign: "right", fontWeight: "500" },
-  matchBadge: { alignSelf: "flex-start", backgroundColor: "#F1F5F9", borderRadius: 999, marginBottom: 12, paddingHorizontal: 10, paddingVertical: 5 },
-  matchBadgeHighlighted: { backgroundColor: "#FEF3C7" },
-  matchBadgeText: { color: "#475569", fontSize: 12, fontWeight: "700" },
-  matchBadgeTextHighlighted: { color: "#92400E" },
-  jobTitle: { color: "#0F172A", fontSize: 18, fontWeight: "800", lineHeight: 24 },
-  jobCompany: { color: "#334155", fontSize: 14, fontWeight: "600", marginTop: 8 },
-  jobLocation: { color: "#64748B", fontSize: 13, marginTop: 6 },
-  salary: { color: "#036564", fontSize: 14, fontWeight: "800", marginTop: 14 },
-  linkError: { color: "#8B1E1E", fontSize: 12, lineHeight: 18, marginTop: 10 },
-  applyButton: { alignItems: "center", backgroundColor: "#036564", borderRadius: 12, marginTop: 18, paddingVertical: 14, shadowColor: "#036564", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 4, elevation: 2 },
-  applyButtonText: { color: "#FFFFFF", fontSize: 14, fontWeight: "800" },
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.canvas,
+  },
+  filtersWrapper: {
+    backgroundColor: colors.surface,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.light,
+  },
+  filtersContainer: {
+    paddingHorizontal: 16,
+    gap: 8,
+  },
+  filterChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: radius.pill,
+    backgroundColor: colors.canvas,
+    borderWidth: 1,
+    borderColor: colors.light,
+  },
+  filterChipActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  filterChipText: {
+    fontFamily: fonts.sans.medium,
+    fontSize: 12,
+    color: colors.textBody,
+  },
+  filterChipTextActive: {
+    color: colors.textOnPrimary,
+    fontFamily: fonts.sans.bold,
+  },
+  listContent: {
+    padding: 16,
+    paddingBottom: 32,
+  },
+  summaryRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+    marginBottom: 12,
+    paddingHorizontal: 2,
+  },
+  summaryArea: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  summaryAreaText: {
+    flex: 1,
+    fontFamily: fonts.sans.semiBold,
+    fontSize: 13,
+    color: colors.secondary,
+  },
+  summaryCount: {
+    fontFamily: fonts.mono.medium,
+    fontSize: 11,
+    color: colors.textMuted,
+  },
+  centered: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 24,
+  },
+  loadingText: {
+    fontFamily: fonts.sans.medium,
+    fontSize: 14,
+    color: colors.textMuted,
+    marginTop: 12,
+  },
+  errorTitle: {
+    fontFamily: fonts.sans.bold,
+    fontSize: 16,
+    color: colors.textPrimary,
+    marginTop: 12,
+  },
+  errorText: {
+    fontFamily: fonts.sans.regular,
+    fontSize: 13,
+    color: colors.textMuted,
+    textAlign: "center",
+    marginTop: 6,
+    marginBottom: 16,
+  },
+  retryButton: {
+    marginTop: 14,
+  },
+  diagnosisCard: {
+    alignItems: "center",
+    width: "100%",
+    backgroundColor: colors.surface,
+    borderColor: colors.light,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    padding: 24,
+    ...shadow.card,
+  },
+  diagnosisIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.creamSoft,
+    marginBottom: 12,
+  },
+  diagnosisTitle: {
+    fontFamily: fonts.sans.bold,
+    fontSize: 17,
+    lineHeight: 23,
+    color: colors.textPrimary,
+    textAlign: "center",
+  },
+  diagnosisText: {
+    fontFamily: fonts.sans.regular,
+    fontSize: 13,
+    lineHeight: 20,
+    color: colors.textMuted,
+    textAlign: "center",
+    marginTop: 8,
+  },
+  emptyContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 48,
+    paddingHorizontal: 24,
+  },
+  emptyTitle: {
+    fontFamily: fonts.sans.bold,
+    fontSize: 16,
+    color: colors.textPrimary,
+    marginTop: 12,
+    textAlign: "center",
+  },
+  emptyText: {
+    fontFamily: fonts.sans.regular,
+    fontSize: 13,
+    lineHeight: 19,
+    color: colors.textMuted,
+    textAlign: "center",
+    marginTop: 6,
+  },
 });
