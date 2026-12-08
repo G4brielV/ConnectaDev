@@ -220,48 +220,43 @@ export function StreakPage() {
         />
       ) : null}
 
-      <View style={styles.footer}>
-        {practice ? (
-          <Pressable
-            onPress={() => navigation.navigate('DailyPractice')}
-            style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}
-            accessibilityRole="button"
-            accessibilityLabel={
-              practice.rewardAvailable
-                ? `Praticar agora, vale até ${practice.maxXp} XP`
-                : 'Praticar agora, treino livre'
-            }
-          >
-            <MaterialCommunityIcons name="fire" size={20} color={colors.flameSoft} />
-            <Text style={styles.ctaText}>Praticar agora</Text>
-            {practice.rewardAvailable ? (
+      {practice || nextPhase ? (
+        <View style={styles.footer}>
+          {practice ? (
+            <Pressable
+              onPress={() => navigation.navigate('DailyPractice')}
+              style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}
+              accessibilityRole="button"
+              accessibilityLabel={
+                practice.rewardAvailable
+                  ? `Praticar agora, vale até ${practice.maxXp} XP`
+                  : 'Praticar agora, treino livre'
+              }
+            >
+              <MaterialCommunityIcons name="fire" size={20} color={colors.flameSoft} />
+              <Text style={styles.ctaText}>Praticar agora</Text>
+              {practice.rewardAvailable ? (
+                <View style={styles.ctaXp}>
+                  <Text style={styles.ctaXpText}>+{practice.maxXp} XP</Text>
+                </View>
+              ) : null}
+            </Pressable>
+          ) : nextPhase ? (
+            <Pressable
+              onPress={() => navigation.navigate('TrailPhase', { lessonId: nextPhase.id })}
+              style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}
+              accessibilityRole="button"
+              accessibilityLabel={`Estudar agora: ${nextPhase.title}, vale ${nextPhase.xpReward} XP`}
+            >
+              <MaterialCommunityIcons name="fire" size={20} color={colors.flameSoft} />
+              <Text style={styles.ctaText}>Estudar agora</Text>
               <View style={styles.ctaXp}>
-                <Text style={styles.ctaXpText}>+{practice.maxXp} XP</Text>
+                <Text style={styles.ctaXpText}>+{nextPhase.xpReward} XP</Text>
               </View>
-            ) : null}
-          </Pressable>
-        ) : nextPhase ? (
-          <Pressable
-            onPress={() => navigation.navigate('TrailPhase', { lessonId: nextPhase.id })}
-            style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}
-            accessibilityRole="button"
-            accessibilityLabel={`Estudar agora: ${nextPhase.title}, vale ${nextPhase.xpReward} XP`}
-          >
-            <MaterialCommunityIcons name="fire" size={20} color={colors.flameSoft} />
-            <Text style={styles.ctaText}>Estudar agora</Text>
-            <View style={styles.ctaXp}>
-              <Text style={styles.ctaXpText}>+{nextPhase.xpReward} XP</Text>
-            </View>
-          </Pressable>
-        ) : null}
-        <Pressable
-          onPress={() => navigation.navigate('Home', { tab: 'trail' })}
-          style={styles.secondary}
-          accessibilityRole="button"
-        >
-          <Text style={styles.secondaryText}>Voltar para a trilha</Text>
-        </Pressable>
-      </View>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
     </SafeAreaView>
   );
 }
@@ -616,7 +611,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: { fontFamily: fonts.sans.extraBold, fontSize: 17, color: colors.textPrimary },
   headerSpacer: { width: 40 },
-  scroll: { paddingHorizontal: 20, paddingTop: 6, paddingBottom: 170, gap: 16 },
+  scroll: { paddingHorizontal: 20, paddingTop: 6, paddingBottom: 120, gap: 16 },
   errorBanner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -827,7 +822,6 @@ const styles = StyleSheet.create({
     left: 12,
     right: 12,
     bottom: 12,
-    gap: 4,
     padding: 12,
     backgroundColor: colors.surface,
     borderRadius: 20,
@@ -855,6 +849,4 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   ctaXpText: { fontFamily: fonts.mono.medium, fontSize: 11, color: colors.primaryDeepest },
-  secondary: { height: 40, alignItems: 'center', justifyContent: 'center' },
-  secondaryText: { fontFamily: fonts.sans.bold, fontSize: 14, color: colors.primary },
 });

@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { createHash } from "node:crypto";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
 import { Pool } from "pg";
@@ -6,9 +7,31 @@ import {
   FORUM_CONTENT_STATUS,
   FORUM_TOPICS,
 } from "../src/modules/forum/constants/forumTopics";
+import {
+  commentIdParamsSchema,
+  postIdParamsSchema,
+} from "../src/modules/forum/schemas/forum.schema";
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
+
+// Namespace fixo (RFC 4122) para gerar UUIDs v5 determinísticos e idempotentes no seed
+const SEED_UUID_NAMESPACE = "6ba7b810-9dad-11d1-80b4-00c04fd430c8";
+
+function toDeterministicUuid(seedKey: string): string {
+  const namespaceBytes = Buffer.from(SEED_UUID_NAMESPACE.replace(/-/g, ""), "hex");
+  const hash = createHash("sha1")
+    .update(namespaceBytes)
+    .update(`connectadev:${seedKey}`)
+    .digest();
+
+  // RFC 4122: versão 5 (0101) e variante 1 (10xx)
+  hash[6] = (hash[6] & 0x0f) | 0x50;
+  hash[8] = (hash[8] & 0x3f) | 0x80;
+
+  const hex = hash.subarray(0, 16).toString("hex");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+}
 
 interface SeedMember {
   id: string;
@@ -840,21 +863,34 @@ async function main() {
     });
   }
 
+  // 3. Remove registros legados inseridos com IDs fora do formato UUID (cascade remove comentários/votos ligados)
+  const { count: removedLegacyPosts } = await prisma.forumPost.deleteMany({
+    where: { id: { startsWith: "seed-forum-post-" } },
+  });
+  await prisma.forumComment.deleteMany({
+    where: { id: { startsWith: "seed-forum-comment-" } },
+  });
+  if (removedLegacyPosts > 0) {
+    console.log(`Removed ${removedLegacyPosts} legacy non-UUID forum seed posts.`);
+  }
+
   let postsCount = 0;
   let commentsCount = 0;
   let votesCount = 0;
 
-  // 3. Cria/atualiza posts, comentários e upvotes
+  // 4. Cria/atualiza posts, comentários e upvotes com UUIDs v5 determinísticos
   for (const post of SEED_POSTS) {
     const topicId = topicIdBySlug.get(post.topicSlug);
     if (!topicId) {
       throw new Error(`Tópico não encontrado: ${post.topicSlug}`);
     }
 
+    const postId = toDeterministicUuid(post.id);
+    postIdParamsSchema.parse({ postId });
     const postCreatedAt = new Date(nowMs - post.hoursAgo * 60 * 60 * 1000);
 
     await prisma.forumPost.upsert({
-      where: { id: post.id },
+      where: { id: postId },
       update: {
         topicId,
         topicSlug: post.topicSlug,
@@ -864,7 +900,7 @@ async function main() {
         status: FORUM_CONTENT_STATUS.PUBLISHED,
       },
       create: {
-        id: post.id,
+        id: postId,
         authorId: post.authorId,
         topicId,
         topicSlug: post.topicSlug,
@@ -880,6 +916,8 @@ async function main() {
     postsCount += 1;
 
     for (const comment of post.comments) {
+      const commentId = toDeterministicUuid(comment.id);
+      commentIdParamsSchema.parse({ commentId });
       const commentCreatedAt = new Date(
         Math.min(
           nowMs - 15 * 60 * 1000,
@@ -888,14 +926,14 @@ async function main() {
       );
 
       await prisma.forumComment.upsert({
-        where: { id: comment.id },
+        where: { id: commentId },
         update: {
           content: comment.content,
           status: FORUM_CONTENT_STATUS.PUBLISHED,
         },
         create: {
-          id: comment.id,
-          postId: post.id,
+          id: commentId,
+          postId,
           authorId: comment.authorId,
           content: comment.content,
           status: FORUM_CONTENT_STATUS.PUBLISHED,
@@ -908,10 +946,10 @@ async function main() {
 
     for (const userId of post.upvoterIds) {
       await prisma.forumPostVote.upsert({
-        where: { postId_userId: { postId: post.id, userId } },
+        where: { postId_userId: { postId, userId } },
         update: { voteType: "UPVOTE" },
         create: {
-          postId: post.id,
+          postId,
           userId,
           voteType: "UPVOTE",
         },

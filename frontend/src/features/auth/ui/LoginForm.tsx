@@ -14,9 +14,10 @@ import {
 
 export interface LoginFormProps {
   initialEmail?: string;
+  onForgotPassword?: () => void;
 }
 
-export function LoginForm({ initialEmail }: LoginFormProps = {}) {
+export function LoginForm({ initialEmail, onForgotPassword }: LoginFormProps = {}) {
   const { login } = useAuth();
 
   const [email, setEmail] = useState(initialEmail || '');
@@ -79,6 +80,7 @@ export function LoginForm({ initialEmail }: LoginFormProps = {}) {
     <View style={styles.formContainer}>
       {apiError && (
         <View style={styles.errorBanner}>
+          <Feather name="alert-circle" size={16} color={colors.danger} />
           <Text style={styles.errorBannerText}>{apiError}</Text>
         </View>
       )}
@@ -97,6 +99,9 @@ export function LoginForm({ initialEmail }: LoginFormProps = {}) {
         keyboardType="email-address"
         autoCapitalize="none"
         autoCorrect={false}
+        autoComplete="email"
+        textContentType="emailAddress"
+        returnKeyType="next"
         error={errors.email}
       />
 
@@ -113,7 +118,23 @@ export function LoginForm({ initialEmail }: LoginFormProps = {}) {
         }}
         secureTextEntry={!showPassword}
         autoCapitalize="none"
+        autoComplete="password"
+        textContentType="password"
+        returnKeyType="done"
+        onSubmitEditing={handleLogin}
         error={errors.password}
+        labelAccessory={
+          onForgotPassword ? (
+            <Pressable
+              onPress={onForgotPassword}
+              hitSlop={8}
+              accessibilityRole="link"
+              accessibilityLabel="Esqueceu a senha? Recuperar acesso"
+            >
+              <Text style={styles.forgotLink}>Esqueceu a senha?</Text>
+            </Pressable>
+          ) : undefined
+        }
         rightAccessory={
           <Pressable
             onPress={() => setShowPassword((v) => !v)}
@@ -128,7 +149,7 @@ export function LoginForm({ initialEmail }: LoginFormProps = {}) {
       />
 
       <Button
-        title="Entrar na Minha Conta"
+        title="Entrar na conta"
         rightIcon="arrow-right"
         onPress={handleLogin}
         loading={isSubmitting}
@@ -136,13 +157,16 @@ export function LoginForm({ initialEmail }: LoginFormProps = {}) {
       />
     </View>
   );
-};
+}
 
 const styles = StyleSheet.create({
   formContainer: {
     width: '100%',
   },
   errorBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
     backgroundColor: '#FDF3F2',
     borderWidth: 1,
     borderColor: colors.danger,
@@ -151,10 +175,15 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   errorBannerText: {
+    flex: 1,
     color: colors.danger,
     fontFamily: fonts.sans.medium,
-    fontSize: 14,
-    textAlign: 'center',
+    fontSize: 13,
+  },
+  forgotLink: {
+    fontFamily: fonts.sans.semiBold,
+    fontSize: 12,
+    color: colors.primary,
   },
   toggleButton: {
     padding: 4,
